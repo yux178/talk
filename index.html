@@ -26,15 +26,68 @@ input,textarea,select{font-family:inherit;font-size:14px;color:var(--text);}
 ::-webkit-scrollbar-track{background:transparent;}
 
 #app{display:flex;height:100vh;overflow:hidden;}
-.sidebar{width:78px;flex:none;background:var(--surface);border-right:1px solid var(--line);
-  display:flex;flex-direction:column;align-items:center;padding:22px 0;gap:6px;}
-.brand{width:34px;height:34px;border-radius:12px;background:var(--accent-soft);
-  display:flex;align-items:center;justify-content:center;color:var(--accent-text);font-size:15px;
-  margin-bottom:16px;letter-spacing:.5px;}
-.nav-item{width:58px;padding:11px 0;border:none;background:transparent;border-radius:12px;
-  color:var(--text-2);font-size:12.5px;cursor:pointer;letter-spacing:.5px;transition:all .28s ease;}
-.nav-item:hover{background:var(--surface-2);}
+
+/* ============ 侧边栏 ============ */
+.sidebar{
+  width:236px;flex:none;background:var(--surface);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;transition:width .32s ease;overflow:hidden;
+}
+.sidebar.collapsed{width:66px;}
+.sidebar.collapsed:hover{width:236px;box-shadow:6px 0 22px rgba(70,70,60,.05);z-index:20;}
+.sidebar.collapsed .sb-toggle{transform:rotate(180deg);}
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .sess-info{display:none;}
+.sidebar.collapsed:hover .nav-label,
+.sidebar.collapsed:hover .sess-info{display:block;}
+
+.sb-header{display:flex;align-items:center;justify-content:space-between;
+  padding:18px 14px 14px;border-bottom:1px solid var(--line);}
+.sidebar.collapsed .sb-header{padding:18px 8px 14px;}
+.brand{width:32px;height:32px;border-radius:10px;background:var(--accent-soft);
+  display:flex;align-items:center;justify-content:center;color:var(--accent-text);
+  font-size:14px;letter-spacing:.5px;flex:none;}
+.sb-toggle{width:28px;height:28px;border-radius:8px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--text-2);cursor:pointer;font-size:13px;flex:none;
+  display:flex;align-items:center;justify-content:center;transition:all .24s ease;}
+.sb-toggle:hover{background:var(--surface-2);color:var(--text);}
+
+.sb-sessions{flex:none;padding:8px 8px 4px;}
+.sidebar.collapsed .sb-sessions{padding:8px 6px 4px;}
+.session-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;
+  cursor:pointer;transition:background .22s ease;min-width:0;}
+.session-item:hover{background:var(--surface-2);}
+.session-item.active{background:var(--accent-soft);}
+.sidebar.collapsed .session-item{justify-content:center;padding:9px 0;gap:0;}
+.sess-avatar{width:34px;height:34px;border-radius:50%;flex:none;
+  background:#eceae4 center/cover no-repeat;color:var(--text-3);
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+  border:1px solid var(--line);}
+.sess-info{min-width:0;flex:1;}
+.sess-name{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sess-state{font-size:11px;color:var(--text-3);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.sb-divider{height:1px;background:var(--line);margin:6px 14px;}
+
+.sb-nav{flex:1;overflow-y:auto;padding:6px 8px 14px;display:flex;flex-direction:column;gap:2px;}
+.sidebar.collapsed .sb-nav{padding:6px 6px 14px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  border:none;background:transparent;color:var(--text-2);font-size:13px;cursor:pointer;
+  text-align:left;transition:background .22s ease;white-space:nowrap;min-width:0;}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
 .nav-item.active{background:var(--accent-soft);color:var(--accent-text);}
+.nav-icon{width:18px;text-align:center;flex:none;font-size:14px;line-height:1;}
+.nav-label{overflow:hidden;text-overflow:ellipsis;}
+.sidebar.collapsed .nav-item{justify-content:center;padding:10px 0;gap:0;}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(70,70,62,.18);
+  z-index:89;opacity:0;transition:opacity .3s ease;backdrop-filter:blur(2px);}
+.sidebar-overlay.show{display:block;opacity:1;}
+
+.hamburger{display:none;width:34px;height:34px;border-radius:9px;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--text-2);
+  cursor:pointer;font-size:16px;align-items:center;justify-content:center;flex:none;}
+
 main{flex:1;display:flex;min-width:0;}
 .view{display:none;flex:1;min-width:0;}
 .view.active{display:flex;}
@@ -42,19 +95,29 @@ main{flex:1;display:flex;min-width:0;}
 .page-title{font-size:19px;font-weight:500;margin:0 0 6px;letter-spacing:.5px;}
 .page-sub{font-size:13px;color:var(--text-2);margin:0 0 26px;line-height:1.7;}
 
+/* ============ 聊天 ============ */
 #view-chat{flex-direction:column;}
-.chat-header{height:66px;flex:none;display:flex;align-items:center;justify-content:space-between;
-  padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line);}
-.peer{display:flex;align-items:center;gap:12px;}
-.avatar{width:38px;height:38px;border-radius:50%;flex:none;background:#eceae4 center/cover no-repeat;
-  color:var(--text-3);display:flex;align-items:center;justify-content:center;font-size:12.5px;
+.chat-header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;background:var(--surface);border-bottom:1px solid var(--line);gap:10px;}
+.chat-header .peer{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+.chat-header .avatar{width:36px;height:36px;border-radius:50%;flex:none;
+  background:#eceae4 center/cover no-repeat;color:var(--text-3);
+  display:flex;align-items:center;justify-content:center;font-size:12px;
   border:1px solid var(--line);}
-.peer-name{font-size:14.5px;letter-spacing:.4px;}
-.peer-status{font-size:11.5px;color:var(--text-3);margin-top:3px;transition:color .3s;}
-.chat-actions{display:flex;gap:8px;}
-.mini-btn{padding:7px 14px;border-radius:9px;border:1px solid var(--line-strong);
-  background:var(--surface);color:var(--text-2);font-size:12.5px;cursor:pointer;transition:all .26s ease;}
+.peer-info{min-width:0;flex:1;}
+.peer-name-line{display:flex;align-items:center;gap:8px;min-width:0;}
+.peer-name{font-size:14.5px;letter-spacing:.4px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:180px;}
+.peer-state-tag{font-size:11px;color:var(--text-3);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:9px;padding:1px 8px;
+  white-space:nowrap;letter-spacing:.3px;transition:color .25s ease;}
+.peer-status{font-size:11.5px;color:var(--text-3);margin-top:2px;transition:color .3s;}
+.chat-actions{display:flex;gap:6px;flex:none;}
+.mini-btn{padding:6px 12px;border-radius:9px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--text-2);font-size:12px;cursor:pointer;
+  transition:all .24s ease;white-space:nowrap;}
 .mini-btn:hover{background:var(--surface-2);color:var(--text);}
+
 .chat-body{flex:1;position:relative;overflow:hidden;min-height:0;background:#fafaf7;}
 .chat-bg{position:absolute;inset:0;z-index:0;background-position:center center;background-size:cover;
   filter:blur(9px);transform:scale(1.09);opacity:.42;transition:opacity .5s ease;}
@@ -63,26 +126,36 @@ main{flex:1;display:flex;min-width:0;}
 .chat-scroll{position:relative;z-index:2;height:100%;overflow-y:auto;padding:22px 0 10px;scroll-behavior:smooth;}
 
 .time-divider{text-align:center;font-size:11.5px;color:var(--text-3);margin:14px 0 18px;letter-spacing:.4px;}
-.msg-row{display:flex;gap:10px;margin-bottom:16px;padding:0 26px;}
+.system-message{text-align:center;font-size:11.5px;color:var(--text-3);
+  margin:8px 30px 12px;padding:6px 14px;letter-spacing:.3px;
+  background:rgba(230,230,225,.5);border-radius:10px;display:inline-block;
+  padding-left:14px;padding-right:14px;}
+.system-wrap{text-align:center;}
+
+.msg-row{display:flex;gap:10px;margin-bottom:16px;padding:0 24px;}
 .msg-row.new{animation:msgIn .38s ease both;}
 .msg-row.self{flex-direction:row-reverse;}
 @keyframes msgIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
-.msg-avatar{width:34px;height:34px;border-radius:50%;flex:none;background:#eceae4 center/cover no-repeat;
-  color:var(--text-3);display:flex;align-items:center;justify-content:center;font-size:11.5px;
+.msg-avatar{width:34px;height:34px;border-radius:50%;flex:none;
+  background:#eceae4 center/cover no-repeat;color:var(--text-3);
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;
   border:1px solid var(--line);}
 .msg-col{max-width:min(74%,640px);display:flex;flex-direction:column;}
 .msg-row.self .msg-col{align-items:flex-end;}
 .bubble{padding:10px 15px;border-radius:14px;line-height:1.7;font-size:14px;
-  white-space:pre-wrap;word-break:break-word;letter-spacing:.2px;cursor:pointer;transition:box-shadow .25s ease;}
+  white-space:pre-wrap;word-break:break-word;letter-spacing:.2px;cursor:pointer;
+  transition:box-shadow .25s ease;}
 .bubble:hover{box-shadow:0 2px 14px rgba(70,70,60,.07);}
 .bubble.typing{cursor:default;}
 .bubble.typing:hover{box-shadow:none;}
-.msg-row.other .bubble{background:var(--other-bubble);border:1px solid var(--line);border-top-left-radius:5px;box-shadow:var(--shadow);}
+.msg-row.other .bubble{background:var(--other-bubble);border:1px solid var(--line);
+  border-top-left-radius:5px;box-shadow:var(--shadow);}
 .msg-row.self .bubble{background:var(--me-bubble);border-top-right-radius:5px;}
 .msg-row.other .bubble.image-bubble,
 .msg-row.self .bubble.image-bubble{padding:4px;background:var(--surface);border:1px solid var(--line);}
 .msg-row.other .bubble.sticker-bubble,
-.msg-row.self .bubble.sticker-bubble{padding:0;background:transparent !important;border:none !important;box-shadow:none !important;}
+.msg-row.self .bubble.sticker-bubble{padding:0;background:transparent !important;
+  border:none !important;box-shadow:none !important;}
 .msg-image{display:block;max-width:100%;max-height:360px;width:auto;height:auto;
   object-fit:contain;border-radius:10px;cursor:zoom-in;background:var(--surface-2);}
 .msg-sticker{display:block;max-width:240px;max-height:240px;width:auto;height:auto;
@@ -97,7 +170,7 @@ main{flex:1;display:flex;min-width:0;}
 .typing span:nth-child(3){animation-delay:.36s;}
 @keyframes blink{0%,70%,100%{opacity:.3;transform:translateY(0);}35%{opacity:1;transform:translateY(-3px);}}
 
-.reply-bar{flex:none;display:none;margin:10px 24px 0;padding:8px 12px;border-radius:10px;
+.reply-bar{flex:none;display:none;margin:10px 22px 0;padding:8px 12px;border-radius:10px;
   background:#f2f4f1;font-size:12.5px;color:var(--text-2);align-items:center;gap:10px;}
 .reply-bar.show{display:flex;}
 .reply-bar .rb-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -106,8 +179,8 @@ main{flex:1;display:flex;min-width:0;}
 .quote-who{color:var(--text-3);font-size:11px;margin-bottom:2px;}
 .quote-content{color:var(--text-2);word-break:break-word;}
 
-.composer{flex:none;padding:14px 20px 18px;background:var(--surface);border-top:1px solid var(--line);
-  display:flex;gap:10px;align-items:flex-end;}
+.composer{flex:none;padding:12px 18px 16px;background:var(--surface);border-top:1px solid var(--line);
+  display:flex;gap:8px;align-items:flex-end;}
 .composer-tools{display:flex;flex-direction:column;gap:6px;flex:none;}
 .tool-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line-strong);
   background:var(--surface-2);color:var(--text-2);font-size:16px;cursor:pointer;
@@ -118,6 +191,7 @@ main{flex:1;display:flex;min-width:0;}
   transition:border-color .28s ease,background .28s ease;}
 .composer textarea:focus{border-color:#d3dfd7;background:#fff;}
 .composer textarea::placeholder{color:var(--text-3);}
+
 .btn{padding:9px 20px;border-radius:11px;border:1px solid var(--line-strong);background:var(--surface);
   color:var(--text);font-size:13px;cursor:pointer;transition:all .26s ease;white-space:nowrap;}
 .btn:hover{background:var(--surface-2);}
@@ -142,7 +216,7 @@ textarea.input{resize:vertical;line-height:1.7;}
 .field-row label{font-size:13.5px;color:var(--text);}
 .field-hint{font-size:11.5px;color:var(--text-3);margin-top:4px;line-height:1.6;}
 .field-row .input{width:150px;text-align:center;}
-.row-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+.row-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center;}
 .subtabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
 .subtab{padding:8px 17px;border-radius:10px;border:1px solid transparent;background:transparent;
   color:var(--text-2);font-size:13px;cursor:pointer;transition:all .26s ease;}
@@ -183,7 +257,7 @@ textarea.input{resize:vertical;line-height:1.7;}
   padding:15px 20px;margin-bottom:18px;font-size:13px;color:#9a8a6e;line-height:1.7;}
 .reminder.soft{background:var(--accent-soft);border-color:#dde8e1;color:var(--accent-text);}
 .rec-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;
-  border-bottom:1px solid var(--line);font-size:13.5px;}
+  border-bottom:1px solid var(--line);font-size:13.5px;gap:12px;}
 .rec-row:last-child{border-bottom:none;}
 .rec-row .muted{color:var(--text-3);font-size:12.5px;}
 .inline-form{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;}
@@ -196,11 +270,13 @@ textarea.input{resize:vertical;line-height:1.7;}
 .card-slot{display:flex;flex-direction:column;align-items:center;gap:14px;width:150px;}
 .card-position{font-size:12px;color:var(--text-3);letter-spacing:.6px;}
 .card{width:132px;aspect-ratio:2/3.15;perspective:1000px;}
-.card-inner{position:relative;width:100%;height:100%;transition:transform .85s cubic-bezier(.4,.05,.2,1);transform-style:preserve-3d;}
+.card-inner{position:relative;width:100%;height:100%;
+  transition:transform .85s cubic-bezier(.4,.05,.2,1);transform-style:preserve-3d;}
 .card.flipped .card-inner{transform:rotateY(180deg);}
 .card-face,.card-back{position:absolute;inset:0;border-radius:13px;backface-visibility:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.card-back{background:linear-gradient(160deg,#f6f4ef,#ebe8e1);border:1px solid #e4e1d8;color:#cfcbc0;font-size:20px;letter-spacing:2px;}
+.card-back{background:linear-gradient(160deg,#f6f4ef,#ebe8e1);border:1px solid #e4e1d8;
+  color:#cfcbc0;font-size:20px;letter-spacing:2px;}
 .card-face{background:linear-gradient(168deg,#fdfdfb,#f4f2ec);border:1px solid #e9e6dd;
   transform:rotateY(180deg);padding:14px 8px;text-align:center;box-shadow:var(--shadow);}
 .card-corner{font-size:10px;color:#b8b4a8;letter-spacing:1px;margin-bottom:8px;}
@@ -223,9 +299,9 @@ textarea.input{resize:vertical;line-height:1.7;}
 .sc-opt.chosen .sc-mark{color:var(--accent-text);}
 
 .sv-q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--surface-2);}
-.sv-q-head{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+.sv-q-head{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
 .sv-q-head select.input{width:110px;padding:9px 10px;flex:none;}
-.sv-q-head .input[data-qtext]{flex:1;}
+.sv-q-head .input[data-qtext]{flex:1;min-width:140px;}
 .sv-opt-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
 .sv-opt-row .input{flex:1;}
 
@@ -260,11 +336,24 @@ textarea.input{resize:vertical;line-height:1.7;}
 .mail-compose textarea.input{min-height:130px;}
 .mail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
 
+.state-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.state-chip{padding:8px 16px;border-radius:20px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--text-2);font-size:12.5px;cursor:pointer;
+  transition:all .24s ease;display:inline-flex;align-items:center;gap:6px;}
+.state-chip:hover{background:var(--surface-2);color:var(--text);}
+.state-chip.active{background:var(--accent-soft);border-color:#dbe6df;color:var(--accent-text);}
+.state-icon{font-size:13px;line-height:1;}
+
+.lib-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);}
+.lib-item:last-child{border-bottom:none;}
+.lib-item .input{flex:1;}
+.lib-icon-input{width:56px !important;text-align:center;}
+
 .modal-mask{position:fixed;inset:0;background:rgba(70,70,62,.18);backdrop-filter:blur(3px);
   display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;
-  transition:opacity .4s ease;}
+  transition:opacity .4s ease;padding:20px;}
 .modal-mask.show{opacity:1;pointer-events:auto;}
-.call-card{position:relative;overflow:hidden;width:300px;background:var(--surface);border-radius:22px;
+.call-card{position:relative;overflow:hidden;width:300px;max-width:100%;background:var(--surface);border-radius:22px;
   padding:34px 26px 28px;text-align:center;box-shadow:var(--shadow-lg);
   transform:translateY(12px) scale(.97);transition:transform .45s cubic-bezier(.3,.1,.2,1);}
 .modal-mask.show .call-card{transform:none;}
@@ -281,12 +370,12 @@ textarea.input{resize:vertical;line-height:1.7;}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(157,179,168,.22);}50%{box-shadow:0 0 0 14px rgba(157,179,168,0);}}
 .call-name{font-size:15px;margin-bottom:8px;letter-spacing:.5px;}
 .call-status{font-size:12.5px;color:var(--text-3);margin-bottom:26px;height:18px;letter-spacing:.4px;}
-.call-actions{display:flex;gap:12px;justify-content:center;}
+.call-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
 
 .call-float{position:fixed;left:24px;bottom:100px;width:220px;background:var(--surface);
   border:1px solid var(--line-strong);border-radius:16px;box-shadow:var(--shadow-lg);
   padding:10px 12px;display:none;align-items:center;gap:10px;z-index:150;
-  cursor:grab;user-select:none;transition:box-shadow .3s ease;}
+  cursor:grab;user-select:none;transition:box-shadow .3s ease;touch-action:none;}
 .call-float.dragging{cursor:grabbing;}
 .call-float-avatar{width:36px;height:36px;border-radius:50%;flex:none;
   background:#eceae4 center/cover no-repeat;color:var(--text-3);font-size:12px;
@@ -299,12 +388,11 @@ textarea.input{resize:vertical;line-height:1.7;}
 .call-float-end:hover{background:#f7eeee;}
 
 .lightbox{position:fixed;inset:0;z-index:300;background:rgba(40,40,36,.72);
-  display:none;align-items:center;justify-content:center;padding:40px;
-  backdrop-filter:blur(4px);}
+  display:none;align-items:center;justify-content:center;padding:40px;backdrop-filter:blur(4px);}
 .lightbox.show{display:flex;animation:lbFade .25s ease;}
 @keyframes lbFade{from{opacity:0;}to{opacity:1;}}
-.lightbox img{max-width:92vw;max-height:88vh;width:auto;height:auto;
-  border-radius:10px;box-shadow:0 10px 50px rgba(0,0,0,.3);background:#f6f6f3;}
+.lightbox img{max-width:92vw;max-height:88vh;width:auto;height:auto;border-radius:10px;
+  box-shadow:0 10px 50px rgba(0,0,0,.3);background:#f6f6f3;}
 
 .sticker-panel{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;
   width:min(440px,92vw);max-height:340px;background:var(--surface);border:1px solid var(--line);
@@ -319,49 +407,122 @@ textarea.input{resize:vertical;line-height:1.7;}
 
 .toast{position:fixed;left:50%;bottom:52px;transform:translate(-50%,12px);background:rgba(63,63,58,.9);
   color:#fff;font-size:13px;padding:10px 20px;border-radius:11px;opacity:0;pointer-events:none;
-  transition:all .35s ease;z-index:400;letter-spacing:.4px;}
+  transition:all .35s ease;z-index:400;letter-spacing:.4px;max-width:80vw;}
 .toast.show{opacity:1;transform:translate(-50%,0);}
 
-@media (max-width:720px){
-  .sidebar{width:60px;}
-  .nav-item{width:48px;font-size:11.5px;}
-  .page{padding:22px 18px 50px;}
-  .msg-row{padding:0 14px;}
-  .chat-header{padding:0 14px;}
-  .composer{padding:12px 12px 16px;}
-  .chat-actions .mini-btn{padding:6px 10px;font-size:11.5px;}
-  .reply-bar{margin:10px 14px 0;}
+/* ============ 移动端 ============ */
+@media (max-width:768px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:90;width:270px;max-width:82vw;
+    transform:translateX(-100%);transition:transform .3s ease;box-shadow:var(--shadow-lg);}
+  .sidebar.mobile-open{transform:translateX(0);}
+  .sidebar.collapsed{width:270px !important;}
+  .sidebar.collapsed:hover{width:270px !important;box-shadow:none;}
+  .sidebar.collapsed .nav-label,
+  .sidebar.collapsed .sess-info{display:block !important;}
+  .sidebar.collapsed .nav-item{justify-content:flex-start;padding:10px 12px;gap:10px;}
+  .sidebar.collapsed .session-item{justify-content:flex-start;padding:9px 10px;gap:10px;}
+  .sidebar.collapsed .sb-header{padding:18px 14px 14px;}
+  .sb-toggle{display:none;}
+  .hamburger{display:flex;}
+  .chat-header{padding:0 14px;height:60px;}
+  .chat-actions .mini-btn{padding:5px 9px;font-size:11.5px;}
+  .peer-state-tag{font-size:10.5px;padding:1px 6px;}
+  .peer-name{font-size:13.5px;max-width:110px;}
+  .chat-header .avatar{width:32px;height:32px;}
+  .msg-row{padding:0 14px;gap:8px;}
+  .msg-avatar{width:30px;height:30px;font-size:10.5px;}
+  .msg-col{max-width:80%;}
+  .msg-image{max-height:280px;}
+  .msg-sticker{max-width:180px;max-height:180px;}
+  .composer{padding:10px 12px 14px;gap:6px;}
   .composer-tools{flex-direction:row;}
-  .sticker-panel{bottom:84px;}
-  .call-float{width:200px;}
+  .tool-btn{width:32px;height:32px;font-size:15px;}
+  .composer textarea{padding:9px 12px;font-size:14px;}
+  .btn{padding:8px 16px;font-size:12.5px;}
+  .btn-sm{padding:6px 11px;font-size:12px;}
+  .page{padding:22px 16px 60px;}
+  .page-title{font-size:17px;}
+  .page-sub{font-size:12.5px;margin-bottom:18px;}
+  .panel{padding:16px 16px;margin-bottom:14px;}
+  .panel-title{font-size:12.5px;margin-bottom:12px;}
+  .field-row{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 0;}
+  .field-row .input{width:100%;text-align:left;}
+  .subtab{padding:7px 14px;font-size:12.5px;}
+  .state-chip{padding:7px 12px;font-size:12px;}
+  .sv-q-head{flex-direction:column;align-items:stretch;}
+  .sv-q-head select.input{width:100%;}
+  .sv-q-head .input[data-qtext]{width:100%;}
+  .q-row{flex-direction:column;align-items:stretch;}
+  .q-row .input.answer{max-width:none;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .deck-row{flex-direction:column;align-items:stretch;}
+  .deck-row select.input,
+  .deck-row input.input{width:100% !important;}
+  .card-stage{gap:16px;}
+  .card-slot{width:130px;}
+  .card{width:110px;}
+  .card-meaning{width:130px;font-size:11.5px;}
+  .call-float{width:auto;min-width:160px;max-width:220px;padding:8px 10px;gap:8px;}
+  .call-float-avatar{width:32px;height:32px;}
+  .call-float-name{font-size:12px;}
+  .call-float-time{font-size:10.5px;}
+  .call-float-end{width:32px;height:32px;font-size:16px;}
+  .sticker-panel{bottom:80px;padding:14px;max-height:300px;}
+  .sticker-item{width:56px;height:56px;}
+  .sticker-grid{max-height:200px;}
+  .reply-bar{margin:8px 14px 0;padding:7px 10px;font-size:12px;}
+  .modal-mask{padding:16px;}
+  .call-card{width:280px;padding:30px 22px 24px;}
+  .call-avatar{width:64px;height:64px;font-size:14px;}
+  .lightbox{padding:16px;}
+  .mail-actions{gap:8px;}
+  .mail-tab{padding:7px 14px;font-size:12px;}
+  .inline-form label{font-size:12px;}
+  .inline-form input[type=date]{padding:8px 10px;font-size:13px;}
+  .asset-grid{gap:10px;}
+  .thumb{width:58px;height:58px;}
+  .group-chips{gap:6px;}
+  .chip{padding:6px 12px;font-size:12px;}
+  .row-actions{gap:8px;}
 }
 </style>
 </head>
 <body>
 
 <div id="app">
-  <aside class="sidebar">
-    <div class="brand">◎</div>
-    <button class="nav-item active" data-view="chat">聊天</button>
-    <button class="nav-item" data-view="mailbox">信箱</button>
-    <button class="nav-item" data-view="cycle">经期</button>
-    <button class="nav-item" data-view="cards">占卜</button>
-    <button class="nav-item" data-view="survey">问卷</button>
-    <button class="nav-item" data-view="settings">设置</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="brand">◎</div>
+      <button class="sb-toggle" id="sb-toggle" title="收起/展开">«</button>
+    </div>
+    <div class="sb-sessions" id="sb-sessions"></div>
+    <div class="sb-divider"></div>
+    <nav class="sb-nav" id="sb-nav">
+      <button class="nav-item" data-view="mailbox"><span class="nav-icon">✉</span><span class="nav-label">信箱</span></button>
+      <button class="nav-item" data-view="cycle"><span class="nav-icon">◐</span><span class="nav-label">经期</span></button>
+      <button class="nav-item" data-view="cards"><span class="nav-icon">✦</span><span class="nav-label">占卜</span></button>
+      <button class="nav-item" data-view="survey"><span class="nav-icon">☰</span><span class="nav-label">问卷</span></button>
+      <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span class="nav-label">设置</span></button>
+    </nav>
   </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
   <main>
     <section class="view active" id="view-chat">
       <header class="chat-header">
+        <button class="hamburger" id="hamburger" aria-label="菜单">☰</button>
         <div class="peer">
           <div class="avatar" id="peer-avatar">TA</div>
-          <div>
-            <div class="peer-name" id="peer-name">对方</div>
+          <div class="peer-info">
+            <div class="peer-name-line">
+              <span class="peer-name" id="peer-name">对方</span>
+              <span class="peer-state-tag" id="peer-state-tag">在线</span>
+            </div>
             <div class="peer-status" id="peer-status">在线</div>
           </div>
         </div>
         <div class="chat-actions">
-          <button class="mini-btn" id="btn-call">模拟来电</button>
+          <button class="mini-btn" id="btn-call">来电</button>
           <button class="mini-btn" id="btn-peer-say">对方发言</button>
           <button class="mini-btn" id="btn-clear">清空</button>
         </div>
@@ -384,7 +545,7 @@ textarea.input{resize:vertical;line-height:1.7;}
           <button class="tool-btn" id="btn-send-image" title="发送图片">+</button>
           <button class="tool-btn" id="btn-sticker" title="表情">☺</button>
         </div>
-        <textarea id="chat-input" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行；点击气泡可引用"></textarea>
+        <textarea id="chat-input" rows="1" placeholder="输入消息，Enter 发送"></textarea>
         <button class="btn btn-primary" id="btn-send">发送</button>
       </footer>
     </section>
@@ -416,9 +577,7 @@ textarea.input{resize:vertical;line-height:1.7;}
   <button class="call-float-end" id="call-float-end" title="挂断">×</button>
 </div>
 
-<div class="lightbox" id="lightbox">
-  <img id="lightbox-img" src="" alt="">
-</div>
+<div class="lightbox" id="lightbox"><img id="lightbox-img" src="" alt=""></div>
 
 <div class="sticker-panel" id="sticker-panel">
   <div class="sticker-grid" id="sticker-grid"></div>
@@ -430,8 +589,8 @@ textarea.input{resize:vertical;line-height:1.7;}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============ 基础工具 ============ */
-const $  = s => document.querySelector(s);
+/* ===== 基础 ===== */
+const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -449,48 +608,21 @@ function toast(msg){
   t._tid = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-/* ============ 图片处理（对标微信规则） ============ */
-function readAsDataURL(file){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result || ''));
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
-}
-
-function isGifFile(file){
-  return (file.type && file.type === 'image/gif') || /\.gif$/i.test(file.name || '');
-}
-
-/* 压缩：gif 保留原样；其它长边限制 maxSide，保持原始宽高比 */
-async function processImageFile(file, maxSide = 1280, quality = 0.82){
-  if (isGifFile(file)){
-    return await readAsDataURL(file);
-  }
-  const dataUrl = await readAsDataURL(file);
-  return await new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => {
-      try{
-        const w = img.naturalWidth, h = img.naturalHeight;
-        const scale = Math.min(1, maxSide / Math.max(w, h));
-        if (scale >= 1 && file.size < 350 * 1024){ resolve(dataUrl); return; }
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(w * scale));
-        c.height = Math.max(1, Math.round(h * scale));
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const out = c.toDataURL('image/jpeg', quality);
-        resolve(out);
-      }catch(e){ resolve(dataUrl); }
-    };
-    img.onerror = () => resolve(dataUrl);
-    img.src = dataUrl;
-  });
-}
-
-/* ============ 状态 ============ */
-const STORAGE_KEY = 'realsim_chat_v1';
+/* ===== 状态库 ===== */
+const DEFAULT_STATE_LIB = [
+  { key: 'online', label: '在线', icon: '●' },
+  { key: 'busy', label: '忙碌', icon: '◐' },
+  { key: 'away', label: '暂时离开', icon: '○' },
+  { key: 'shower', label: '洗澡', icon: '♨' },
+  { key: 'chores', label: '做家务', icon: '⌂' },
+  { key: 'cafe', label: '在咖啡馆', icon: '☕' },
+  { key: 'ontheway', label: '在路上', icon: '→' },
+  { key: 'sleep', label: '睡觉', icon: '☾' },
+  { key: 'reading', label: '看书', icon: '▤' },
+  { key: 'music', label: '听歌', icon: '♪' },
+  { key: 'gaming', label: '打游戏', icon: '▷' },
+  { key: 'thinking', label: '在想你', icon: '♡' }
+];
 
 function defaultState(){
   return {
@@ -500,10 +632,20 @@ function defaultState(){
       noReplyChance: 20, autoReply: true,
       quoteChance: 40,
       autoCall: true, autoCallChance: 30, callMin: 90, callMax: 300,
-      blocked: false,
-      notifications: false,
-      proactiveEnabled: true,
-      proactiveMin: 180, proactiveMax: 600, proactiveChance: 35
+      blocked: false, notifications: false,
+      proactiveEnabled: true, proactiveMin: 180, proactiveMax: 600, proactiveChance: 35
+    },
+    sidebarCollapsed: false,
+    peerState: {
+      current: 'online',
+      library: JSON.parse(JSON.stringify(DEFAULT_STATE_LIB))
+    },
+    peerStateRules: {
+      enabled: true,
+      restrictSleepShower: true,
+      busyExtendReply: true,
+      busyMultiplier: 2,
+      notifyOnChange: true
     },
     assets: { selfAvatars: [], otherAvatars: [], backgrounds: [], callBackgrounds: [], stickers: [] },
     current: { selfAvatar: null, otherAvatar: null, background: null, callBackground: null },
@@ -525,10 +667,8 @@ function defaultState(){
     offlineQueue: [],
     cycle: { records: [], reminderDays: 3 },
     surveys: [], cardLogs: [],
-    mailbox: {
-      letters: [], peerPool: [], autoSend: true,
-      minInterval: 300, maxInterval: 900, chance: 30
-    }
+    mailbox: { letters: [], peerPool: [], autoSend: true,
+      minInterval: 300, maxInterval: 900, chance: 30 }
   };
 }
 
@@ -546,13 +686,19 @@ function deepMerge(base, extra){
   return out;
 }
 
+const STORAGE_KEY = 'realsim_chat_v1';
 let state;
+
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
     state = raw ? deepMerge(defaultState(), JSON.parse(raw)) : defaultState();
   }catch(e){ state = defaultState(); }
   if (!Array.isArray(state.assets.stickers)) state.assets.stickers = [];
+  if (!state.peerState || !state.peerState.library || !state.peerState.library.length){
+    state.peerState = { current: 'online', library: JSON.parse(JSON.stringify(DEFAULT_STATE_LIB)) };
+  }
+  if (!state.peerStateRules) state.peerStateRules = defaultState().peerStateRules;
   migrateSurveys();
 }
 function save(){
@@ -583,7 +729,71 @@ function migrateSurveys(){
   });
 }
 
-/* ============ 定时器 ============ */
+/* ===== 状态辅助 ===== */
+function getCurrentState(){
+  return state.peerState.library.find(s => s.key === state.peerState.current)
+    || state.peerState.library[0];
+}
+
+function stateRestrictsProactive(){
+  if (!state.peerStateRules.enabled) return false;
+  const cur = state.peerState.current;
+  return state.peerStateRules.restrictSleepShower && (cur === 'sleep' || cur === 'shower');
+}
+
+function stateRestrictsReply(){
+  if (!state.peerStateRules.enabled) return false;
+  const cur = state.peerState.current;
+  return state.peerStateRules.restrictSleepShower && (cur === 'sleep' || cur === 'shower');
+}
+
+function getReplyMultiplier(){
+  if (!state.peerStateRules.enabled) return 1;
+  if (state.peerState.current === 'busy' && state.peerStateRules.busyExtendReply){
+    return Math.max(1, Number(state.peerStateRules.busyMultiplier) || 2);
+  }
+  return 1;
+}
+
+function setPeerState(newKey, silent){
+  if (!newKey) return;
+  const prev = state.peerState.current;
+  if (prev === newKey) return;
+  const cur = state.peerState.library.find(s => s.key === newKey);
+  if (!cur) return;
+  state.peerState.current = newKey;
+  save();
+  updateStateDisplays();
+  if (!silent && state.peerStateRules.notifyOnChange){
+    addMessage({ id: uid(), side: 'system',
+      text: `对方现在：${cur.icon ? cur.icon + ' ' : ''}${cur.label}`,
+      ts: Date.now() });
+  }
+  scheduleAutoCall();
+  scheduleProactive();
+  renderSidebarSessions();
+}
+
+function updateStateDisplays(){
+  const cur = getCurrentState();
+  const label = (cur.icon ? cur.icon + ' ' : '') + cur.label;
+  const tag = $('#peer-state-tag');
+  if (tag){
+    if (isBlocked()){ tag.textContent = '已拉黑'; tag.style.color = 'var(--text-3)'; }
+    else if (isTyping){ tag.textContent = '正在输入…'; tag.style.color = 'var(--accent-text)'; }
+    else { tag.textContent = label; tag.style.color = ''; }
+  }
+  const ps = $('#peer-status');
+  if (ps){
+    if (isBlocked()) ps.textContent = '已拉黑';
+    else if (isTyping) ps.textContent = '正在输入…';
+    else ps.textContent = label;
+    ps.style.color = isTyping ? 'var(--accent-text)' : 'var(--text-3)';
+  }
+  renderSidebarSessions();
+}
+
+/* ===== 定时器 ===== */
 let pendingTimers = [];
 function later(fn, ms){
   const id = setTimeout(() => {
@@ -603,7 +813,41 @@ function clearAllTimers(){
   isTyping = false;
 }
 
-/* ============ 头像 / 素材 ============ */
+/* ===== 图片处理 ===== */
+function readAsDataURL(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || ''));
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+function isGifFile(file){
+  return (file.type && file.type === 'image/gif') || /\.gif$/i.test(file.name || '');
+}
+async function processImageFile(file, maxSide = 1280, quality = 0.82){
+  if (isGifFile(file)) return await readAsDataURL(file);
+  const dataUrl = await readAsDataURL(file);
+  return await new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const scale = Math.min(1, maxSide / Math.max(w, h));
+        if (scale >= 1 && file.size < 350 * 1024){ resolve(dataUrl); return; }
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * scale));
+        c.height = Math.max(1, Math.round(h * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      }catch(e){ resolve(dataUrl); }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+/* ===== 头像/素材 ===== */
 function makeAvatar(url, fallback, cls){
   const d = document.createElement('div');
   d.className = cls || 'msg-avatar';
@@ -617,7 +861,7 @@ function setAvatarEl(el, url, fallback){
   else { el.style.backgroundImage = 'none'; el.textContent = fallback || ''; }
 }
 
-/* ============ 通知 ============ */
+/* ===== 通知 ===== */
 async function ensureNotificationPermission(){
   if (!('Notification' in window)) return false;
   if (Notification.permission === 'granted') return true;
@@ -633,7 +877,76 @@ function pushNotification(title, body, tag){
   try{ new Notification(title, { body, tag }); }catch(e){}
 }
 
-/* ============ 视图切换 ============ */
+/* ===== 侧边栏 ===== */
+function applySidebarState(){
+  const sb = $('#sidebar');
+  if (!sb) return;
+  if (window.innerWidth <= 768) sb.classList.remove('collapsed');
+  else sb.classList.toggle('collapsed', !!state.sidebarCollapsed);
+}
+
+function openMobileSidebar(){
+  $('#sidebar').classList.add('mobile-open');
+  $('#sidebar-overlay').classList.add('show');
+}
+function closeMobileSidebar(){
+  $('#sidebar').classList.remove('mobile-open');
+  $('#sidebar-overlay').classList.remove('show');
+}
+
+function renderSidebarSessions(){
+  const box = $('#sb-sessions');
+  if (!box) return;
+  const cur = getCurrentState();
+  const avatar = state.current.otherAvatar;
+  const name = state.settings.peerName || '对方';
+  const label = (cur.icon ? cur.icon + ' ' : '') + cur.label;
+  const isChatActive = $('#view-chat').classList.contains('active');
+
+  box.innerHTML = `
+    <div class="session-item ${isChatActive ? 'active' : ''}" data-view="chat" id="session-chat">
+      <div class="sess-avatar" id="sess-avatar">TA</div>
+      <div class="sess-info">
+        <div class="sess-name" id="sess-name">${escapeHtml(name)}</div>
+        <div class="sess-state" id="sess-state">${escapeHtml(label)}</div>
+      </div>
+    </div>`;
+
+  const avEl = $('#sess-avatar');
+  if (avEl) setAvatarEl(avEl, avatar, 'TA');
+
+  const sess = $('#session-chat');
+  if (sess) sess.onclick = () => {
+    switchView('chat');
+    if (window.innerWidth <= 768) closeMobileSidebar();
+  };
+}
+
+function bindSidebar(){
+  const sbToggle = $('#sb-toggle');
+  if (sbToggle) sbToggle.onclick = () => {
+    state.sidebarCollapsed = !state.sidebarCollapsed;
+    save();
+    applySidebarState();
+  };
+
+  $('#hamburger').onclick = openMobileSidebar;
+  $('#sidebar-overlay').onclick = closeMobileSidebar;
+
+  $$('.nav-item').forEach(btn => {
+    btn.onclick = () => {
+      switchView(btn.dataset.view);
+      if (window.innerWidth <= 768) closeMobileSidebar();
+    };
+  });
+
+  window.addEventListener('resize', () => {
+    applySidebarState();
+    if (window.innerWidth > 768) closeMobileSidebar();
+  });
+}
+
+/* ===== 视图切换 ===== */
 function switchView(name){
   $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
@@ -643,9 +956,10 @@ function switchView(name){
   if (name === 'settings') renderSettings();
   if (name === 'mailbox')  renderMailbox();
   if (name === 'chat')     renderChat();
+  renderSidebarSessions();
 }
 
-/* ============ 聊天核心 ============ */
+/* ===== 聊天核心 ===== */
 let isTyping = false;
 let replyInFlight = false;
 let renderedMsgIds = new Set();
@@ -677,14 +991,9 @@ function pickScript(){
   return g.items[Math.floor(Math.random() * g.items.length)].text;
 }
 
-function setPeerStatus(text, typing){
-  const el = $('#peer-status');
-  el.textContent = text;
-  el.style.color = typing ? 'var(--accent-text)' : 'var(--text-3)';
-}
 function setTyping(on){
   isTyping = on;
-  setPeerStatus(on ? '正在输入…' : (isBlocked() ? '已拉黑' : '在线'), on);
+  updateStateDisplays();
   const tr = $('#typing-row');
   if (!tr) return;
   tr.style.display = on ? 'flex' : 'none';
@@ -708,10 +1017,21 @@ function renderMessages(){
   if (!box || !container) return;
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
   container.innerHTML = '';
-
   const newIds = new Set();
   let lastTs = 0;
   state.messages.forEach(m => {
+    if (m.side === 'system'){
+      const wrap = document.createElement('div');
+      wrap.className = 'system-wrap';
+      const div = document.createElement('div');
+      div.className = 'system-message';
+      div.textContent = m.text;
+      wrap.appendChild(div);
+      container.appendChild(wrap);
+      lastTs = m.ts;
+      newIds.add(m.id);
+      return;
+    }
     if (!lastTs || m.ts - lastTs > 5 * 60 * 1000){
       container.appendChild(buildTimeDivider(m.ts));
     }
@@ -753,9 +1073,7 @@ function buildMessage(m){
   col.className = 'msg-col';
   const bubble = document.createElement('div');
   bubble.className = 'bubble';
-
   if (m.quote) bubble.appendChild(buildQuoteBlock(m.quote));
-
   if (m.type === 'survey'){
     bubble.appendChild(buildSurveyCard(m));
   } else if (m.type === 'image'){
@@ -789,7 +1107,6 @@ function buildMessage(m){
     span.textContent = m.text || '';
     bubble.appendChild(span);
   }
-
   const meta = document.createElement('div');
   meta.className = 'msg-meta';
   meta.textContent = isSelf ? `${fmtTime(m.ts)} · ${statusText(m)}` : fmtTime(m.ts);
@@ -819,8 +1136,7 @@ function buildSurveyCard(m){
   d.innerHTML =
     '<span class="sc-tag">问卷</span>' +
     `<div class="sc-title">${escapeHtml(m.title || '未命名问卷')}</div>` +
-    `<div class="sc-status">${answered ? '对方已提交' : '等待对方填写…'}</div>` +
-    qHtml;
+    `<div class="sc-status">${answered ? '对方已提交' : '等待对方填写…'}</div>` + qHtml;
   return d;
 }
 
@@ -880,44 +1196,44 @@ function sendSelfMessage(){
   input.style.height = 'auto';
   const quote = replyTarget;
   setReplyTarget(null);
-  const m = { id: uid(), side: 'self', text, ts: Date.now(), status: 'sent', quote };
-  addMessage(m);
-  scheduleReadAndReply(m);
+  addMessage({ id: uid(), side: 'self', text, ts: Date.now(), status: 'sent', quote });
+  scheduleReadAndReply();
 }
 
 function sendImageMessage(dataUrl){
   if (isBlocked()) return;
   const quote = replyTarget;
   setReplyTarget(null);
-  const m = { id: uid(), side: 'self', type: 'image', src: dataUrl,
-    ts: Date.now(), status: 'sent', quote };
-  addMessage(m);
-  scheduleReadAndReply(m);
+  addMessage({ id: uid(), side: 'self', type: 'image', src: dataUrl,
+    ts: Date.now(), status: 'sent', quote });
+  scheduleReadAndReply();
 }
-
 function sendSticker(dataUrl){
   if (isBlocked()) return;
-  const m = { id: uid(), side: 'self', type: 'sticker', src: dataUrl,
-    ts: Date.now(), status: 'sent', quote: null };
-  addMessage(m);
-  scheduleReadAndReply(m);
+  addMessage({ id: uid(), side: 'self', type: 'sticker', src: dataUrl,
+    ts: Date.now(), status: 'sent', quote: null });
+  scheduleReadAndReply();
 }
 
-function scheduleReadAndReply(m){
+function scheduleReadAndReply(){
   const s = state.settings;
-  later(() => { if (m.status === 'sent'){ m.status = 'delivered'; save(); scheduleRender(); } }, rand(400, 900));
+  const last = state.messages[state.messages.length - 1];
+  if (!last || last.side !== 'self') return;
+
+  later(() => { if (last.status === 'sent'){ last.status = 'delivered'; save(); scheduleRender(); } }, rand(400, 900));
   later(() => {
-    if (m.status === 'delivered'){ m.status = 'read'; save(); scheduleRender(); }
+    if (last.status === 'delivered'){ last.status = 'read'; save(); scheduleRender(); }
     if (!s.autoReply || isBlocked()) return;
     if (replyInFlight) return;
+    if (stateRestrictsReply()) return;
     if (Math.random() * 100 < s.noReplyChance) return;
-    planPeerReplyTo(m);
+    planPeerReplyTo();
   }, rand(1400, 3200));
 }
 
 /* 离线队列 */
-function planPeerReplyTo(m){
-  if (replyInFlight || isBlocked()) return;
+function planPeerReplyTo(){
+  if (replyInFlight || isBlocked() || stateRestrictsReply()) return;
   const g = getActiveGroup();
   if (!g || !g.items.length) return;
   replyInFlight = true;
@@ -927,13 +1243,13 @@ function planPeerReplyTo(m){
   const userMsgs = state.messages.filter(x => x.side === 'self');
   if (userMsgs.length && Math.random() * 100 < (Number(cfg.quoteChance) || 0)){
     const pool = userMsgs.slice(-4);
-    const target = pool[Math.floor(Math.random() * pool.length)];
-    quote = snapshotForQuote(target);
+    quote = snapshotForQuote(pool[Math.floor(Math.random() * pool.length)]);
   }
 
   const min = Math.max(0.5, Number(cfg.minDelay) || 1);
   const max = Math.max(min, Number(cfg.maxDelay) || min);
-  const delayMs = rand(min, max) * 1000 + (quote ? rand(800, 2200) : 0);
+  const mult = getReplyMultiplier();
+  const delayMs = rand(min, max) * 1000 * mult + (quote ? rand(800, 2200) : 0);
   const plannedTs = Date.now() + delayMs;
   const text = pickScript();
   if (!text){ replyInFlight = false; return; }
@@ -942,18 +1258,18 @@ function planPeerReplyTo(m){
   state.offlineQueue.push(item);
   save();
   scheduleDeliver(item.id);
-
   later(() => { replyInFlight = false; }, delayMs + 600);
 }
 
 function planProactiveMessage(){
-  if (isBlocked()) return null;
+  if (isBlocked() || stateRestrictsProactive()) return null;
   const g = getActiveGroup();
   if (!g || !g.items.length) return null;
   const cfg = state.settings;
   const min = Math.max(0.5, Number(cfg.minDelay) || 1);
   const max = Math.max(min, Number(cfg.maxDelay) || min);
-  const plannedTs = Date.now() + rand(min, max) * 1000;
+  const mult = getReplyMultiplier();
+  const plannedTs = Date.now() + rand(min, max) * 1000 * mult;
   const text = pickScript();
   if (!text) return null;
   const item = { id: uid(), side: 'other', text, quote: null, plannedTs, createdAt: Date.now() };
@@ -978,16 +1294,15 @@ function deliverPlanned(id){
   state.offlineQueue.splice(idx, 1);
   offlineTimers.delete(id);
   save();
-  if (isBlocked()) return;
+  if (isBlocked() || stateRestrictsProactive()) return;
 
   setTyping(true);
-  const typingMs = rand(600, 1600);
   setTimeout(() => {
     setTyping(false);
     addMessage({ id: item.id, side: 'other', text: item.text,
       quote: item.quote, ts: Date.now(), status: 'delivered' });
     if (document.hidden) pushNotification(state.settings.peerName || '对方', (item.text || '').slice(0, 60), item.id);
-  }, typingMs);
+  }, rand(600, 1600));
 }
 
 function resumeOfflineQueue(){
@@ -1000,7 +1315,7 @@ function resumeOfflineQueue(){
   const future = state.offlineQueue.filter(x => x.plannedTs > now);
   state.offlineQueue = future;
   due.forEach((item, i) => {
-    if (isBlocked()) return;
+    if (isBlocked() || stateRestrictsProactive()) return;
     setTimeout(() => {
       addMessage({ id: item.id, side: 'other', text: item.text,
         quote: item.quote, ts: item.plannedTs, status: 'delivered' });
@@ -1016,11 +1331,11 @@ let proactiveTimer = null;
 function scheduleProactive(){
   clearTimeout(proactiveTimer);
   const s = state.settings;
-  if (!s.proactiveEnabled || isBlocked()) return;
+  if (!s.proactiveEnabled || isBlocked() || stateRestrictsProactive()) return;
   const min = Math.max(15, Number(s.proactiveMin) || 180);
   const max = Math.max(min, Number(s.proactiveMax) || 600);
   proactiveTimer = setTimeout(() => {
-    if (!isBlocked() && state.settings.proactiveEnabled
+    if (!isBlocked() && !stateRestrictsProactive() && state.settings.proactiveEnabled
         && Math.random() * 100 < (Number(state.settings.proactiveChance) || 0)){
       planProactiveMessage();
     }
@@ -1029,7 +1344,7 @@ function scheduleProactive(){
   }, rand(min, max) * 1000);
 }
 function maintainOfflineCoverage(){
-  if (isBlocked() || !state.settings.proactiveEnabled) return;
+  if (isBlocked() || stateRestrictsProactive() || !state.settings.proactiveEnabled) return;
   const future = state.offlineQueue.filter(x => x.plannedTs > Date.now());
   if (future.length >= 3) return;
   const need = 3 - future.length;
@@ -1059,17 +1374,19 @@ function applyChatLook(){
     body.classList.remove('has-bg');
   }
   setAvatarEl($('#peer-avatar'), state.current.otherAvatar, 'TA');
-  $('#peer-name').textContent = state.settings.peerName || '对方';
+  const peerNameEl = $('#peer-name');
+  if (peerNameEl) peerNameEl.textContent = state.settings.peerName || '对方';
   syncTypingAvatar();
+  updateStateDisplays();
   renderMessages();
 }
 function renderChat(){
   applyChatLook();
-  setPeerStatus(isBlocked() ? '已拉黑' : (isTyping ? '正在输入…' : '在线'), isTyping);
+  updateStateDisplays();
   renderReplyBar();
 }
 
-/* ============ 通话 & 悬浮窗 ============ */
+/* 通话 & 悬浮窗 */
 let callTimer = null, callTimeoutTimer = null, autoCallTimer = null, callSeconds = 0;
 let callState = 'idle';
 
@@ -1086,9 +1403,8 @@ function updateCallTime(){
   callSeconds++;
   const mm = pad2(Math.floor(callSeconds / 60));
   const ss = pad2(callSeconds % 60);
-  const t = `通话中 ${mm}:${ss}`;
   const st = $('#call-status');
-  if (st) st.textContent = t;
+  if (st && st.textContent.includes('通话中')) st.textContent = `通话中 ${mm}:${ss}`;
   const ft = $('#call-float-time');
   if (ft) ft.textContent = `${mm}:${ss}`;
 }
@@ -1133,15 +1449,12 @@ function startCall(){
   callState = 'active';
   callSeconds = 0;
   $('#call-status').textContent = '通话中 00:00';
-
   const canFloat = supportsFloating();
   $('#call-actions').innerHTML =
     (canFloat ? '<button class="btn btn-ghost" id="call-float-btn">悬浮</button>' : '') +
     '<button class="btn btn-ghost" id="call-end">挂断</button>';
-
   if (canFloat) $('#call-float-btn').onclick = toggleFloat;
   $('#call-end').onclick = endCall;
-
   $('#call-avatar').style.animation = 'none';
   clearInterval(callTimer);
   callTimer = setInterval(updateCallTime, 1000);
@@ -1203,36 +1516,29 @@ function restoreFromFloat(){
 function bindFloatDrag(){
   const el = $('#call-float');
   if (!el) return;
-
   let dragging = false, moved = false;
   let sx = 0, sy = 0, ol = 0, ot = 0;
 
   const onDown = e => {
     if (e.target.closest('#call-float-end')) return;
     const p = e.touches ? e.touches[0] : e;
-    dragging = true;
-    moved = false;
+    dragging = true; moved = false;
     sx = p.clientX; sy = p.clientY;
     const rect = el.getBoundingClientRect();
     ol = rect.left; ot = rect.top;
-    el.style.left = ol + 'px';
-    el.style.top = ot + 'px';
-    el.style.right = 'auto';
-    el.style.bottom = 'auto';
+    el.style.left = ol + 'px'; el.style.top = ot + 'px';
+    el.style.right = 'auto'; el.style.bottom = 'auto';
     el.classList.add('dragging');
     if (e.cancelable) e.preventDefault();
   };
   const onMove = e => {
     if (!dragging) return;
     const p = e.touches ? e.touches[0] : e;
-    const dx = p.clientX - sx;
-    const dy = p.clientY - sy;
+    const dx = p.clientX - sx, dy = p.clientY - sy;
     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
     const w = el.offsetWidth, h = el.offsetHeight;
-    const left = clamp(ol + dx, 8, window.innerWidth - w - 8);
-    const top = clamp(ot + dy, 8, window.innerHeight - h - 8);
-    el.style.left = left + 'px';
-    el.style.top = top + 'px';
+    el.style.left = clamp(ol + dx, 8, window.innerWidth - w - 8) + 'px';
+    el.style.top = clamp(ot + dy, 8, window.innerHeight - h - 8) + 'px';
     if (e.cancelable) e.preventDefault();
   };
   const onUp = () => {
@@ -1248,10 +1554,7 @@ function bindFloatDrag(){
   document.addEventListener('touchmove', onMove, { passive: false });
   document.addEventListener('mouseup', onUp);
   document.addEventListener('touchend', onUp);
-  $('#call-float-end').addEventListener('click', e => {
-    e.stopPropagation();
-    endCall();
-  });
+  $('#call-float-end').addEventListener('click', e => { e.stopPropagation(); endCall(); });
   window.addEventListener('resize', () => {
     if (el.style.display === 'none') return;
     const w = el.offsetWidth, h = el.offsetHeight;
@@ -1263,13 +1566,14 @@ function bindFloatDrag(){
 function scheduleAutoCall(){
   clearTimeout(autoCallTimer);
   const s = state.settings;
-  if (!s.autoCall || isBlocked()) return;
+  if (!s.autoCall || isBlocked() || stateRestrictsProactive()) return;
   const min = Math.max(5, Number(s.callMin) || 90);
   const max = Math.max(min, Number(s.callMax) || 300);
   autoCallTimer = setTimeout(() => {
     const modalOpen = $('#call-modal').classList.contains('show');
     const floatOpen = $('#call-float').style.display !== 'none';
     if (!modalOpen && !floatOpen && !document.hidden && !isBlocked()
+        && !stateRestrictsProactive()
         && Math.random() * 100 < s.autoCallChance){
       openCallModal();
     }
@@ -1277,10 +1581,9 @@ function scheduleAutoCall(){
   }, rand(min, max) * 1000);
 }
 
-/* ============ 图片与表情 ============ */
+/* 图片 & 表情 */
 function openLightbox(src){
-  const lb = $('#lightbox');
-  const img = $('#lightbox-img');
+  const lb = $('#lightbox'), img = $('#lightbox-img');
   if (!lb || !img) return;
   img.src = src;
   lb.classList.add('show');
@@ -1289,7 +1592,6 @@ function closeLightbox(){
   const lb = $('#lightbox');
   if (lb) lb.classList.remove('show');
 }
-
 function renderStickerPanel(){
   const grid = $('#sticker-grid');
   if (!grid) return;
@@ -1308,31 +1610,20 @@ function renderStickerPanel(){
     grid.appendChild(img);
   });
 }
-function openStickerPanel(){
-  renderStickerPanel();
-  const p = $('#sticker-panel');
-  if (p) p.classList.add('show');
-}
-function closeStickerPanel(){
-  const p = $('#sticker-panel');
-  if (p) p.classList.remove('show');
-}
+function openStickerPanel(){ renderStickerPanel(); $('#sticker-panel').classList.add('show'); }
+function closeStickerPanel(){ $('#sticker-panel').classList.remove('show'); }
 function toggleStickerPanel(){
   const p = $('#sticker-panel');
   if (!p) return;
-  if (p.classList.contains('show')) closeStickerPanel();
-  else openStickerPanel();
+  if (p.classList.contains('show')) closeStickerPanel(); else openStickerPanel();
 }
 
 async function pickAndSendImages(){
   if (isBlocked()){ toast('已拉黑对方，无法发送'); return; }
   const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = 'image/*';
-  input.multiple = true;
+  input.type = 'file'; input.accept = 'image/*'; input.multiple = true;
   input.onchange = async () => {
-    const files = Array.from(input.files || []);
-    for (const f of files){
+    for (const f of Array.from(input.files || [])){
       try{
         const dataUrl = await processImageFile(f, 1280, 0.82);
         sendImageMessage(dataUrl);
@@ -1344,12 +1635,9 @@ async function pickAndSendImages(){
 
 async function uploadStickers(){
   const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = 'image/*';
-  input.multiple = true;
+  input.type = 'file'; input.accept = 'image/*'; input.multiple = true;
   input.onchange = async () => {
-    const files = Array.from(input.files || []);
-    for (const f of files){
+    for (const f of Array.from(input.files || [])){
       try{
         const dataUrl = await processImageFile(f, 240, 0.85);
         state.assets.stickers.push(dataUrl);
@@ -1362,16 +1650,9 @@ async function uploadStickers(){
   input.click();
 }
 
-/* ============ 经期 ============ */
-function addDays(dateStr, n){
-  const d = new Date(dateStr + 'T00:00:00');
-  d.setDate(d.getDate() + n);
-  return d;
-}
-function todayStr(){
-  const d = new Date();
-  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
-}
+/* 经期 */
+function addDays(dateStr, n){ const d = new Date(dateStr + 'T00:00:00'); d.setDate(d.getDate() + n); return d; }
+function todayStr(){ const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
 function dateToStr(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
 
 function computeCycleStats(){
@@ -1458,7 +1739,6 @@ function renderCycle(){
       ${recHtml}
     </div>
   `;
-
   $('#cyc-add').onclick = () => {
     const s = $('#cyc-start').value, e = $('#cyc-end').value;
     if (!s){ toast('请选择开始日期'); return; }
@@ -1478,30 +1758,19 @@ function renderCycle(){
   });
 }
 
-/* ============ 卡牌 ============ */
+/* 卡牌 */
 const MAJOR_ARCANA = [
-  ['愚人','The Fool','新的开始、未知的冒险与纯粹的自由'],
-  ['魔术师','The Magician','创造力、行动力与掌控局面'],
-  ['女祭司','The High Priestess','直觉、内在智慧与静观'],
-  ['皇后','The Empress','丰盛、滋养与温柔的力量'],
-  ['皇帝','The Emperor','秩序、责任与稳定的掌控'],
-  ['教皇','The Hierophant','传统、指引与信念'],
-  ['恋人','The Lovers','关系、选择与心的指引'],
-  ['战车','The Chariot','意志、前行与胜利'],
-  ['力量','Strength','耐心、勇气与温柔的坚韧'],
-  ['隐士','The Hermit','独处、内省与寻找答案'],
-  ['命运之轮','Wheel of Fortune','转机、循环与时机'],
-  ['正义','Justice','公平、平衡与理性抉择'],
-  ['倒吊人','The Hanged Man','暂停、换个角度与等待'],
-  ['死神','Death','结束与蜕变，旧的离开新的到来'],
-  ['节制','Temperance','调和、耐心与中庸'],
-  ['恶魔','The Devil','欲望、束缚与执念'],
-  ['塔','The Tower','突变、破碎与真相'],
-  ['星星','The Star','希望、疗愈与指引'],
-  ['月亮','The Moon','迷惘、潜意识与不安'],
-  ['太阳','The Sun','喜悦、清晰与成功'],
-  ['审判','Judgement','觉醒、回顾与重生'],
-  ['世界','The World','圆满、完成与整合']
+  ['愚人','The Fool','新的开始、未知的冒险与纯粹的自由'],['魔术师','The Magician','创造力、行动力与掌控局面'],
+  ['女祭司','The High Priestess','直觉、内在智慧与静观'],['皇后','The Empress','丰盛、滋养与温柔的力量'],
+  ['皇帝','The Emperor','秩序、责任与稳定的掌控'],['教皇','The Hierophant','传统、指引与信念'],
+  ['恋人','The Lovers','关系、选择与心的指引'],['战车','The Chariot','意志、前行与胜利'],
+  ['力量','Strength','耐心、勇气与温柔的坚韧'],['隐士','The Hermit','独处、内省与寻找答案'],
+  ['命运之轮','Wheel of Fortune','转机、循环与时机'],['正义','Justice','公平、平衡与理性抉择'],
+  ['倒吊人','The Hanged Man','暂停、换个角度与等待'],['死神','Death','结束与蜕变，旧的离开新的到来'],
+  ['节制','Temperance','调和、耐心与中庸'],['恶魔','The Devil','欲望、束缚与执念'],
+  ['塔','The Tower','突变、破碎与真相'],['星星','The Star','希望、疗愈与指引'],
+  ['月亮','The Moon','迷惘、潜意识与不安'],['太阳','The Sun','喜悦、清晰与成功'],
+  ['审判','Judgement','觉醒、回顾与重生'],['世界','The World','圆满、完成与整合']
 ];
 const SUITS = [
   { key: '权杖', sym: '△', theme: '热情、行动与创造力' },
@@ -1510,11 +1779,10 @@ const SUITS = [
   { key: '星币', sym: '□', theme: '现实、物质与身体' }
 ];
 const RANKS = [
-  ['A','开端与纯粹的能量'],['二','平衡、选择与协作'],['三','成长、表达与初步成果'],
-  ['四','稳定、结构与边界'],['五','冲突、变动与考验'],['六','和谐、给予与关系的流动'],
-  ['七','坚持、内省与策略'],['八','推进、专注与显著的进展'],['九','接近完成、独立与最后的坚持'],
-  ['十','一个周期的完成与新的循环'],['侍从','新的讯息与初学者的热情'],['骑士','行动力与快速推进'],
-  ['王后','滋养、包容与内在的力量'],['国王','成熟的掌控与外在的权威']
+  ['A','开端与纯粹的能量'],['二','平衡、选择与协作'],['三','成长、表达与初步成果'],['四','稳定、结构与边界'],
+  ['五','冲突、变动与考验'],['六','和谐、给予与关系的流动'],['七','坚持、内省与策略'],['八','推进、专注与显著的进展'],
+  ['九','接近完成、独立与最后的坚持'],['十','一个周期的完成与新的循环'],['侍从','新的讯息与初学者的热情'],
+  ['骑士','行动力与快速推进'],['王后','滋养、包容与内在的力量'],['国王','成熟的掌控与外在的权威']
 ];
 const LENORMAND = [
   ['骑士','消息、讯息与快速的到来'],['四叶草','小幸运与短暂的好运'],['船','远行、距离与探索'],
@@ -1530,7 +1798,6 @@ const LENORMAND = [
   ['太阳','成功、温暖与活力'],['月亮','情感、名誉与梦幻'],['钥匙','关键、解答与开启'],
   ['鱼','财富、流动与丰盛'],['锚','稳定、坚持与安全感'],['十字架','责任、考验与宿命']
 ];
-
 function roman(n){
   if (n === 0) return '0';
   const map = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
@@ -1545,7 +1812,8 @@ function buildTarotDeck(){
   });
   SUITS.forEach(suit => {
     RANKS.forEach(rank => {
-      deck.push({ deck:'tarot', name:suit.key+rank[0], sub:suit.key, corner:rank[0], symbol:suit.sym, meaning:`${suit.theme}；${rank[1]}` });
+      deck.push({ deck:'tarot', name:suit.key+rank[0], sub:suit.key, corner:rank[0],
+        symbol:suit.sym, meaning:`${suit.theme}；${rank[1]}` });
     });
   });
   return deck;
@@ -1640,9 +1908,7 @@ function doDraw(){
     meaning.innerHTML = `<b style="color:var(--text);font-weight:500;">${escapeHtml(card.name)}</b><br>${escapeHtml(card.meaning)}`;
     meaning.style.opacity = '0';
     meaning.style.transition = 'opacity .6s ease';
-    slot.appendChild(posLabel);
-    slot.appendChild(cardEl);
-    slot.appendChild(meaning);
+    slot.appendChild(posLabel); slot.appendChild(cardEl); slot.appendChild(meaning);
     stage.appendChild(slot);
     setTimeout(() => cardEl.classList.add('flipped'), 160 + i * 200);
     setTimeout(() => { meaning.style.opacity = '1'; }, 700 + i * 200);
@@ -1657,7 +1923,7 @@ function doDraw(){
   save();
 }
 
-/* ============ 问卷 ============ */
+/* 问卷 */
 function renderSurvey(){
   const page = $('#page-survey');
   if (!page) return;
@@ -1696,7 +1962,7 @@ function addSurveyQuestion(){
         <option value="single">单选题</option>
         <option value="multi">多选题</option>
       </select>
-      <input class="input" data-qtext placeholder="题干，例如：你更喜欢哪种周末安排？">
+      <input class="input" data-qtext placeholder="题干">
       <button class="icon-btn" data-delq>×</button>
     </div>
     <div data-opts></div>
@@ -1732,11 +1998,8 @@ function saveSurveyFromForm(){
   if (!questions.length){ toast('至少完整填写一道题目（题干 + 选项）'); return; }
   state.surveys.push({ id: uid(), title, questions, createdAt: Date.now() });
   save();
-  $('#sv-title').value = '';
-  $('#sv-questions').innerHTML = '';
-  addSurveyQuestion();
-  renderSurveyList();
-  toast('问卷已保存');
+  $('#sv-title').value = ''; $('#sv-questions').innerHTML = '';
+  addSurveyQuestion(); renderSurveyList(); toast('问卷已保存');
 }
 
 function renderSurveyList(){
@@ -1751,12 +2014,10 @@ function renderSurveyList(){
     return `
       <div class="survey-item">
         <h4>${escapeHtml(s.title)}</h4>
-        <ol>
-          ${s.questions.map(q => `
-            <li>${escapeHtml(q.text)}
-              <span class="field-hint" style="display:inline;">${q.type === 'multi' ? '多选' : '单选'} · ${q.options.length} 个选项</span>
-            </li>`).join('')}
-        </ol>
+        <ol>${s.questions.map(q => `
+          <li>${escapeHtml(q.text)}
+            <span class="field-hint" style="display:inline;">${q.type === 'multi' ? '多选' : '单选'} · ${q.options.length} 个选项</span>
+          </li>`).join('')}</ol>
         <div class="row-actions" style="margin-top:0;">
           <button class="btn btn-primary btn-sm" data-send="${s.id}">发送到聊天</button>
           <button class="btn btn-ghost btn-sm" data-results="${s.id}">查看结果${sentCount ? `（${sentCount}）` : ''}</button>
@@ -1764,17 +2025,11 @@ function renderSurveyList(){
         </div>
       </div>`;
   }).join('');
-  list.querySelectorAll('[data-send]').forEach(btn => {
-    btn.onclick = () => sendSurveyToChat(btn.dataset.send);
-  });
-  list.querySelectorAll('[data-results]').forEach(btn => {
-    btn.onclick = () => showSurveyResults(btn.dataset.results);
-  });
-  list.querySelectorAll('[data-del]').forEach(btn => {
-    btn.onclick = () => {
-      state.surveys = state.surveys.filter(s => s.id !== btn.dataset.del);
-      save(); renderSurveyList();
-    };
+  list.querySelectorAll('[data-send]').forEach(btn => btn.onclick = () => sendSurveyToChat(btn.dataset.send));
+  list.querySelectorAll('[data-results]').forEach(btn => btn.onclick = () => showSurveyResults(btn.dataset.results));
+  list.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => {
+    state.surveys = state.surveys.filter(s => s.id !== btn.dataset.del);
+    save(); renderSurveyList();
   });
 }
 
@@ -1783,13 +2038,10 @@ function showSurveyResults(surveyId){
   if (!panel) return;
   const s = state.surveys.find(x => x.id === surveyId);
   if (!s){ panel.style.display = 'none'; return; }
-  const msgs = state.messages.filter(m => m.type === 'survey' && m.surveyId === surveyId)
-    .slice().reverse();
+  const msgs = state.messages.filter(m => m.type === 'survey' && m.surveyId === surveyId).slice().reverse();
   panel.style.display = 'block';
   if (!msgs.length){
-    panel.innerHTML = `
-      <h3 class="panel-title">问卷结果 · ${escapeHtml(s.title)}</h3>
-      <div class="empty-hint">这份问卷还没有发送过。</div>`;
+    panel.innerHTML = `<h3 class="panel-title">问卷结果 · ${escapeHtml(s.title)}</h3><div class="empty-hint">这份问卷还没有发送过。</div>`;
     return;
   }
   panel.innerHTML = `
@@ -1809,9 +2061,7 @@ function showSurveyResults(surveyId){
         </div>`;
       }).join('');
       return `<div class="survey-item">
-        <div class="field-hint" style="margin-bottom:10px;">
-          发送于 ${fmtDateTime(m.ts)} · ${answered ? '对方已提交' : '等待对方作答'}
-        </div>
+        <div class="field-hint" style="margin-bottom:10px;">发送于 ${fmtDateTime(m.ts)} · ${answered ? '对方已提交' : '等待对方作答'}</div>
         ${qHtml}
       </div>`;
     }).join('')}
@@ -1838,15 +2088,16 @@ function sendSurveyToChat(surveyId){
 }
 
 function schedulePeerSurveyAnswer(m){
-  if (isBlocked()) return;
+  if (isBlocked() || stateRestrictsReply()) return;
   const cfg = state.settings;
   const min = Math.max(1, Number(cfg.minDelay) || 3);
   const max = Math.max(min, Number(cfg.maxDelay) || 12);
-  const readDelay = rand(min, max) * 1000;
+  const mult = getReplyMultiplier();
+  const readDelay = rand(min, max) * 1000 * mult;
   const fillDelay = rand(2500, 6500);
 
   later(() => {
-    if (isBlocked()) return;
+    if (isBlocked() || stateRestrictsReply()) return;
     setTyping(true);
     later(() => {
       setTyping(false);
@@ -1857,8 +2108,7 @@ function schedulePeerSurveyAnswer(m){
         if (!opts.length) return;
         if (q.type === 'multi'){
           const pickCount = Math.max(1, Math.min(opts.length, Math.floor(rand(1, 3))));
-          const pool = [...opts];
-          const picked = [];
+          const pool = [...opts]; const picked = [];
           for (let i = 0; i < pickCount && pool.length; i++){
             picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
           }
@@ -1867,20 +2117,19 @@ function schedulePeerSurveyAnswer(m){
           answers[q.id] = [opts[Math.floor(Math.random() * opts.length)].id];
         }
       });
-      m.answers = answers;
-      m.surveyStatus = 'answered';
-      save();
-      scheduleRender();
+      m.answers = answers; m.surveyStatus = 'answered';
+      save(); scheduleRender();
       const replies = ['填好啦，你看看～', '写完了，有点长哈哈', '好啦，都选完了', '弄好了，你看看有没有问题'];
-      const text = replies[Math.floor(Math.random() * replies.length)];
       later(() => {
-        addMessage({ id: uid(), side: 'other', text, ts: Date.now() });
+        addMessage({ id: uid(), side: 'other',
+          text: replies[Math.floor(Math.random() * replies.length)],
+          ts: Date.now() });
       }, rand(600, 1600));
     }, fillDelay);
   }, readDelay);
 }
 
-/* ============ 信箱 ============ */
+/* 信箱 */
 let mailTab = 'inbox';
 let activeLetterId = null;
 let mailComposeOpen = false;
@@ -1896,10 +2145,8 @@ function scheduleAutoMail(){
   const max = Math.max(min, Number(mb.maxInterval) || 900);
   autoMailTimer = setTimeout(() => {
     const m = state.mailbox;
-    if (m.autoSend && !isBlocked() && m.peerPool.length
-        && Math.random() * 100 < m.chance){
-      const pool = m.peerPool;
-      const item = pool[Math.floor(Math.random() * pool.length)];
+    if (m.autoSend && !isBlocked() && m.peerPool.length && Math.random() * 100 < m.chance){
+      const item = m.peerPool[Math.floor(Math.random() * m.peerPool.length)];
       m.letters.push({ id: uid(), direction: 'in',
         title: item.title || '无标题', body: item.body || '',
         ts: Date.now(), read: false });
@@ -1916,8 +2163,7 @@ function renderMailbox(){
   if (!page) return;
   const mb = state.mailbox;
   const unread = mb.letters.filter(l => l.direction === 'in' && !l.read).length;
-  const list = mb.letters
-    .filter(l => l.direction === (mailTab === 'inbox' ? 'in' : 'out'))
+  const list = mb.letters.filter(l => l.direction === (mailTab === 'inbox' ? 'in' : 'out'))
     .sort((a, b) => b.ts - a.ts);
   const activeLetter = activeLetterId ? mb.letters.find(l => l.id === activeLetterId) : null;
   if (activeLetter && activeLetter.direction === 'in' && !activeLetter.read){
@@ -1944,9 +2190,7 @@ function renderMailbox(){
   const poolHtml = mailPoolOpen ? `
     <div class="panel">
       <h3 class="panel-title">对方信件素材库</h3>
-      <div class="field-hint" style="margin-bottom:12px;">
-        这里的内容是「对方可能寄来的信」。系统会按设置随机抽取，与即时聊天话术库完全独立。
-      </div>
+      <div class="field-hint" style="margin-bottom:12px;">这里的内容是「对方可能寄来的信」。与即时聊天话术库完全独立。</div>
       <div id="mail-pool-list"></div>
       <div style="margin-top:16px;">
         <input class="input" id="mail-pool-title" placeholder="素材标题" style="margin-bottom:10px;">
@@ -1961,11 +2205,11 @@ function renderMailbox(){
     <div class="panel">
       <h3 class="panel-title">信箱设置</h3>
       <div class="field-row">
-        <div><label>拉黑对方</label><div class="field-hint">拉黑后对方不再发聊天、来电、信件，已收信件保留</div></div>
+        <div><label>拉黑对方</label><div class="field-hint">拉黑后对方不再发聊天、来电、信件</div></div>
         <input type="checkbox" id="mail-blocked" ${isBlocked() ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
       </div>
       <div class="field-row">
-        <div><label>允许对方自动寄信</label><div class="field-hint">按下方节奏随机寄出素材库中的信件</div></div>
+        <div><label>允许对方自动寄信</label><div class="field-hint">按下方节奏随机寄出</div></div>
         <input type="checkbox" id="mail-autosend" ${mb.autoSend ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
       </div>
       <div class="field-row">
@@ -2019,15 +2263,14 @@ function renderMailbox(){
       </div>
     </div>
   `;
-
   $('#mail-compose-toggle').onclick = () => { mailComposeOpen = !mailComposeOpen; renderMailbox(); };
   $('#mail-pool-toggle').onclick = () => { mailPoolOpen = !mailPoolOpen; renderMailbox(); };
   $('#mail-settings-toggle').onclick = () => { mailSettingsOpen = !mailSettingsOpen; renderMailbox(); };
-  $$('[data-mailtab]').forEach(btn => {
-    btn.onclick = () => { mailTab = btn.dataset.mailtab; activeLetterId = null; renderMailbox(); };
+  $$('[data-mailtab]').forEach(btn => btn.onclick = () => {
+    mailTab = btn.dataset.mailtab; activeLetterId = null; renderMailbox();
   });
-  $$('[data-mid]').forEach(item => {
-    item.onclick = () => { activeLetterId = item.dataset.mid; renderMailbox(); };
+  $$('[data-mid]').forEach(item => item.onclick = () => {
+    activeLetterId = item.dataset.mid; renderMailbox();
   });
   const closeDetail = $('#mail-close-detail');
   if (closeDetail) closeDetail.onclick = () => { activeLetterId = null; renderMailbox(); };
@@ -2035,10 +2278,8 @@ function renderMailbox(){
   if (deleteDetail) deleteDetail.onclick = () => {
     if (!activeLetterId) return;
     state.mailbox.letters = state.mailbox.letters.filter(l => l.id !== activeLetterId);
-    activeLetterId = null;
-    save(); renderMailbox(); toast('信件已删除');
+    activeLetterId = null; save(); renderMailbox(); toast('信件已删除');
   };
-
   const sendBtn = $('#mail-send');
   if (sendBtn) sendBtn.onclick = () => {
     const title = $('#mail-new-title').value.trim();
@@ -2047,11 +2288,8 @@ function renderMailbox(){
     state.mailbox.letters.push({ id: uid(), direction: 'out',
       title: title || '无标题', body, ts: Date.now(), read: true });
     save();
-    mailComposeOpen = false;
-    mailTab = 'outbox';
-    activeLetterId = null;
-    renderMailbox();
-    toast('信件已寄出');
+    mailComposeOpen = false; mailTab = 'outbox'; activeLetterId = null;
+    renderMailbox(); toast('信件已寄出');
   };
   const composeCancel = $('#mail-compose-cancel');
   if (composeCancel) composeCancel.onclick = () => { mailComposeOpen = false; renderMailbox(); };
@@ -2099,9 +2337,7 @@ function renderMailbox(){
     toast(e.target.checked ? '已拉黑对方' : '已解除拉黑');
   };
   const autoSendBox = $('#mail-autosend');
-  if (autoSendBox) autoSendBox.onchange = e => {
-    state.mailbox.autoSend = e.target.checked; save(); scheduleAutoMail();
-  };
+  if (autoSendBox) autoSendBox.onchange = e => { state.mailbox.autoSend = e.target.checked; save(); scheduleAutoMail(); };
   const minInput = $('#mail-min');
   if (minInput) minInput.onchange = e => {
     state.mailbox.minInterval = Math.max(10, Number(e.target.value) || 300);
@@ -2121,7 +2357,7 @@ function renderMailbox(){
   };
 }
 
-/* ============ 设置 ============ */
+/* 设置 */
 let currentStab = 'rhythm';
 let importPreviewItems = null;
 
@@ -2130,9 +2366,10 @@ function renderSettings(){
   if (!page) return;
   page.innerHTML = `
     <h2 class="page-title">设置</h2>
-    <p class="page-sub">调整回复节奏、管理话术与素材，所有数据都保存在本机浏览器。</p>
+    <p class="page-sub">所有数据保存在本机浏览器。</p>
     <div class="subtabs">
       <button class="subtab" data-stab="rhythm">回复节奏</button>
+      <button class="subtab" data-stab="state">状态</button>
       <button class="subtab" data-stab="scripts">话术库</button>
       <button class="subtab" data-stab="assets">素材</button>
       <button class="subtab" data-stab="data">数据</button>
@@ -2155,10 +2392,134 @@ function renderStabBody(){
   if (!body) return;
   if (currentStab !== 'scripts') importPreviewItems = null;
   if (currentStab === 'rhythm'){ body.innerHTML = rhythmPanelHtml(); bindRhythmPanel(); }
+  if (currentStab === 'state'){ body.innerHTML = statePanelHtml(); bindStatePanel(); }
   if (currentStab === 'scripts'){ body.innerHTML = scriptsPanelHtml(); bindScriptsPanel(); }
   if (currentStab === 'assets'){ body.innerHTML = assetsPanelHtml(); bindAssetsPanel(); }
   if (currentStab === 'data'){ body.innerHTML = dataPanelHtml(); bindDataPanel(); }
   if (currentStab === 'scripts' && importPreviewItems) renderImportPreview();
+}
+
+/* 状态面板 */
+function statePanelHtml(){
+  const cur = getCurrentState();
+  const r = state.peerStateRules;
+  return `
+    <div class="panel">
+      <h3 class="panel-title">当前状态</h3>
+      <div class="state-chips">
+        ${state.peerState.library.map(s => `
+          <button class="state-chip ${s.key === state.peerState.current ? 'active' : ''}" data-setstate="${s.key}">
+            <span class="state-icon">${escapeHtml(s.icon || '')}</span>${escapeHtml(s.label)}
+          </button>`).join('')}
+      </div>
+      <div class="field-hint" style="margin-top:14px;">切换状态会立即生效，并根据下方规则调整对方行为。</div>
+    </div>
+    <div class="panel">
+      <h3 class="panel-title">状态库（自定义）</h3>
+      <div id="state-library-list"></div>
+      <div class="row-actions">
+        <input class="input" id="new-state-icon" placeholder="图标" style="max-width:80px;text-align:center;">
+        <input class="input" id="new-state-label" placeholder="状态名称" style="max-width:200px;">
+        <button class="btn btn-ghost btn-sm" id="add-state">添加状态</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 class="panel-title">状态行为限制</h3>
+      <div class="field-row">
+        <div><label>启用状态行为限制</label><div class="field-hint">关闭后所有状态不影响聊天行为</div></div>
+        <input type="checkbox" id="rule-enabled" ${r.enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
+      </div>
+      <div class="field-row">
+        <div><label>洗澡 / 睡觉时停止主动消息与来电</label><div class="field-hint">该状态下对方不主动发消息、不主动来电、不自动回复</div></div>
+        <input type="checkbox" id="rule-restrict" ${r.restrictSleepShower ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
+      </div>
+      <div class="field-row">
+        <div><label>忙碌时拉长回复时长</label><div class="field-hint">回复间隔按倍数放大</div></div>
+        <input type="checkbox" id="rule-busy" ${r.busyExtendReply ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
+      </div>
+      <div class="field-row">
+        <div><label>忙碌时长倍数</label><div class="field-hint">例如 2 表示回复间隔翻倍</div></div>
+        <input class="input" type="number" id="rule-busy-mult" min="1" max="10" step="0.5" value="${r.busyMultiplier}">
+      </div>
+      <div class="field-row">
+        <div><label>状态切换时生成聊天提示</label><div class="field-hint">关闭后静默切换，不在聊天窗口显示</div></div>
+        <input type="checkbox" id="rule-notify" ${r.notifyOnChange ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
+      </div>
+    </div>
+  `;
+}
+
+function bindStatePanel(){
+  $$('[data-setstate]').forEach(btn => {
+    btn.onclick = () => {
+      setPeerState(btn.dataset.setstate);
+      renderStabBody();
+    };
+  });
+
+  const libEl = $('#state-library-list');
+  if (libEl){
+    if (!state.peerState.library.length){
+      libEl.innerHTML = '<div class="empty-hint">还没有状态，添加一条吧。</div>';
+    } else {
+      libEl.innerHTML = state.peerState.library.map(s => `
+        <div class="lib-item" data-lkey="${escapeHtml(s.key)}">
+          <input class="input lib-icon-input" data-licon value="${escapeHtml(s.icon || '')}" placeholder="图标">
+          <input class="input" data-llabel value="${escapeHtml(s.label)}" placeholder="名称">
+          <button class="icon-btn" data-ldel>×</button>
+        </div>`).join('');
+      libEl.querySelectorAll('.lib-item').forEach(row => {
+        const key = row.dataset.lkey;
+        const item = state.peerState.library.find(x => x.key === key);
+        if (!item) return;
+        row.querySelector('[data-licon]').onchange = e => { item.icon = e.target.value; save(); };
+        row.querySelector('[data-llabel]').onchange = e => {
+          item.label = e.target.value.trim() || item.label; save();
+          updateStateDisplays();
+        };
+        row.querySelector('[data-ldel]').onclick = () => {
+          if (state.peerState.library.length <= 1){ toast('至少保留一个状态'); return; }
+          if (state.peerState.current === key){
+            state.peerState.current = state.peerState.library.find(s => s.key !== key).key;
+          }
+          state.peerState.library = state.peerState.library.filter(s => s.key !== key);
+          save(); updateStateDisplays(); renderStabBody();
+        };
+      });
+    }
+  }
+
+  const addBtn = $('#add-state');
+  if (addBtn) addBtn.onclick = () => {
+    const label = $('#new-state-label').value.trim();
+    const icon = $('#new-state-icon').value.trim();
+    if (!label){ toast('请输入状态名称'); return; }
+    const key = 'custom_' + uid();
+    state.peerState.library.push({ key, label, icon });
+    save();
+    $('#new-state-label').value = '';
+    $('#new-state-icon').value = '';
+    renderStabBody();
+    toast('状态已添加');
+  };
+
+  const ruleEnabled = $('#rule-enabled');
+  if (ruleEnabled) ruleEnabled.onchange = e => { state.peerStateRules.enabled = e.target.checked; save(); };
+  const ruleRestrict = $('#rule-restrict');
+  if (ruleRestrict) ruleRestrict.onchange = e => {
+    state.peerStateRules.restrictSleepShower = e.target.checked;
+    save();
+    scheduleAutoCall(); scheduleProactive();
+  };
+  const ruleBusy = $('#rule-busy');
+  if (ruleBusy) ruleBusy.onchange = e => { state.peerStateRules.busyExtendReply = e.target.checked; save(); };
+  const ruleBusyMult = $('#rule-busy-mult');
+  if (ruleBusyMult) ruleBusyMult.onchange = e => {
+    state.peerStateRules.busyMultiplier = Math.max(1, Number(e.target.value) || 2);
+    save(); renderStabBody();
+  };
+  const ruleNotify = $('#rule-notify');
+  if (ruleNotify) ruleNotify.onchange = e => { state.peerStateRules.notifyOnChange = e.target.checked; save(); };
 }
 
 /* 批量导入 */
@@ -2168,9 +2529,7 @@ function parseScripts(text){
   return normalized.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
 }
 function renderImportPreview(){
-  const wrap    = $('#import-preview-wrap');
-  const list    = $('#import-preview');
-  const countEl = $('#import-count');
+  const wrap = $('#import-preview-wrap'), list = $('#import-preview'), countEl = $('#import-count');
   if (!wrap || !list || !countEl) return;
   if (!importPreviewItems || !importPreviewItems.length){
     wrap.style.display = 'none'; list.innerHTML = ''; return;
@@ -2186,7 +2545,6 @@ function renderImportPreview(){
     ta.rows = 2;
     ta.value = it.text;
     ta.style.flex = '1';
-    ta.style.resize = 'vertical';
     ta.oninput = () => { it.text = ta.value; };
     const del = document.createElement('button');
     del.className = 'icon-btn';
@@ -2195,13 +2553,12 @@ function renderImportPreview(){
       importPreviewItems = importPreviewItems.filter(x => x !== it);
       renderImportPreview();
     };
-    row.appendChild(ta);
-    row.appendChild(del);
+    row.appendChild(ta); row.appendChild(del);
     list.appendChild(row);
   });
 }
 
-/* 回复节奏 */
+/* 回复节奏面板 */
 function rhythmPanelHtml(){
   const s = state.settings;
   return `
@@ -2213,34 +2570,34 @@ function rhythmPanelHtml(){
     <div class="panel">
       <h3 class="panel-title">回复节奏</h3>
       <div class="field-row">
-        <div><label>最短回复时长（秒）</label><div class="field-hint">对方收到消息后，最快多久开始回应</div></div>
+        <div><label>最短回复时长（秒）</label><div class="field-hint">对方收到消息后最快多久回应</div></div>
         <input class="input" type="number" id="set-min" min="0.5" step="0.5" value="${s.minDelay}">
       </div>
       <div class="field-row">
-        <div><label>最长等待时长（秒）</label><div class="field-hint">实际回复会在两者之间随机浮动，模拟真人节奏</div></div>
+        <div><label>最长等待时长（秒）</label><div class="field-hint">实际回复在此区间随机</div></div>
         <input class="input" type="number" id="set-max" min="1" step="0.5" value="${s.maxDelay}">
       </div>
       <div class="field-row">
-        <div><label>已读不回概率（%）</label><div class="field-hint">设为 0 表示必定回复，100 表示永远已读不回</div></div>
+        <div><label>已读不回概率（%）</label><div class="field-hint">0 = 必回，100 = 永远已读不回</div></div>
         <input class="input" type="number" id="set-noreply" min="0" max="100" step="5" value="${s.noReplyChance}">
       </div>
       <div class="field-row">
-        <div><label>引用回复概率（%）</label><div class="field-hint">对方有多少概率引用你之前说过的话来回你</div></div>
+        <div><label>引用回复概率（%）</label><div class="field-hint">对方有多少概率引用你的话回你</div></div>
         <input class="input" type="number" id="set-quotechance" min="0" max="100" step="5" value="${s.quoteChance}">
       </div>
       <div class="field-row">
-        <div><label>自动回复</label><div class="field-hint">关闭后，只能手动点击「对方发言」触发</div></div>
+        <div><label>自动回复</label><div class="field-hint">关闭后只能手动「对方发言」</div></div>
         <input type="checkbox" id="set-auto" ${s.autoReply ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
       </div>
     </div>
     <div class="panel">
       <h3 class="panel-title">主动消息</h3>
       <div class="field-row">
-        <div><label>允许对方主动发消息</label><div class="field-hint">页面可见时按概率触发，并自动为离线时段预留消息</div></div>
+        <div><label>允许对方主动发消息</label><div class="field-hint">开启后按概率主动发消息</div></div>
         <input type="checkbox" id="set-proactive" ${s.proactiveEnabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
       </div>
       <div class="field-row">
-        <div><label>触发概率（%）</label><div class="field-hint">每次检查时按此概率决定是否主动发消息</div></div>
+        <div><label>触发概率（%）</label><div class="field-hint">每次检查时的概率</div></div>
         <input class="input" type="number" id="set-proactive-chance" min="0" max="100" step="5" value="${s.proactiveChance}">
       </div>
       <div class="field-row">
@@ -2258,11 +2615,11 @@ function rhythmPanelHtml(){
     <div class="panel">
       <h3 class="panel-title">主动来电</h3>
       <div class="field-row">
-        <div><label>允许对方主动来电</label><div class="field-hint">开启后，对方会在随机时间按概率打过来</div></div>
+        <div><label>允许对方主动来电</label><div class="field-hint">开启后对方会按概率打过来</div></div>
         <input type="checkbox" id="set-autocall" ${s.autoCall ? 'checked' : ''} style="width:18px;height:18px;accent-color:#9db3a8;">
       </div>
       <div class="field-row">
-        <div><label>来电概率（%）</label><div class="field-hint">每次检查时，按此概率决定是否来电</div></div>
+        <div><label>来电概率（%）</label><div class="field-hint">每次检查时的概率</div></div>
         <input class="input" type="number" id="set-autocall-chance" min="0" max="100" step="5" value="${s.autoCallChance}">
       </div>
       <div class="field-row">
@@ -2286,9 +2643,9 @@ function bindRhythmPanel(){
   const s = state.settings;
   $('#set-myname').oninput = e => { s.myName = e.target.value.trim() || '我'; save(); };
   $('#set-peername').oninput = e => {
-    s.peerName = e.target.value.trim() || '对方';
-    save();
+    s.peerName = e.target.value.trim() || '对方'; save();
     $('#peer-name').textContent = s.peerName;
+    renderSidebarSessions();
   };
   $('#set-min').onchange = e => {
     s.minDelay = Math.max(0.5, Number(e.target.value) || 1);
@@ -2300,21 +2657,15 @@ function bindRhythmPanel(){
     save(); renderStabBody();
   };
   $('#set-noreply').onchange = e => {
-    s.noReplyChance = clamp(Number(e.target.value) || 0, 0, 100);
-    save(); renderStabBody();
+    s.noReplyChance = clamp(Number(e.target.value) || 0, 0, 100); save(); renderStabBody();
   };
   $('#set-quotechance').onchange = e => {
-    s.quoteChance = clamp(Number(e.target.value) || 0, 0, 100);
-    save(); renderStabBody();
+    s.quoteChance = clamp(Number(e.target.value) || 0, 0, 100); save(); renderStabBody();
   };
   $('#set-auto').onchange = e => { s.autoReply = e.target.checked; save(); };
-
-  $('#set-proactive').onchange = e => {
-    s.proactiveEnabled = e.target.checked; save(); scheduleProactive();
-  };
+  $('#set-proactive').onchange = e => { s.proactiveEnabled = e.target.checked; save(); scheduleProactive(); };
   $('#set-proactive-chance').onchange = e => {
-    s.proactiveChance = clamp(Number(e.target.value) || 0, 0, 100);
-    save(); renderStabBody();
+    s.proactiveChance = clamp(Number(e.target.value) || 0, 0, 100); save(); renderStabBody();
   };
   $('#set-proactive-min').onchange = e => {
     s.proactiveMin = Math.max(15, Number(e.target.value) || 180);
@@ -2330,13 +2681,9 @@ function bindRhythmPanel(){
     s.notifications = ok; save(); renderStabBody();
     toast(ok ? '通知已开启' : '通知授权未通过或不受支持');
   };
-
-  $('#set-autocall').onchange = e => {
-    s.autoCall = e.target.checked; save(); scheduleAutoCall();
-  };
+  $('#set-autocall').onchange = e => { s.autoCall = e.target.checked; save(); scheduleAutoCall(); };
   $('#set-autocall-chance').onchange = e => {
-    s.autoCallChance = clamp(Number(e.target.value) || 0, 0, 100);
-    save(); renderStabBody();
+    s.autoCallChance = clamp(Number(e.target.value) || 0, 0, 100); save(); renderStabBody();
   };
   $('#set-call-min').onchange = e => {
     s.callMin = Math.max(5, Number(e.target.value) || 90);
@@ -2347,7 +2694,6 @@ function bindRhythmPanel(){
     s.callMax = Math.max(Number(e.target.value) || 300, s.callMin);
     save(); renderStabBody(); scheduleAutoCall();
   };
-
   $('#set-blocked').onchange = e => {
     s.blocked = e.target.checked; save();
     scheduleAutoMail(); scheduleAutoCall(); scheduleProactive();
@@ -2375,9 +2721,7 @@ function scriptsPanelHtml(){
   const importPanel = `
     <div class="panel">
       <h3 class="panel-title">批量导入话术</h3>
-      <div class="field-hint" style="margin-bottom:12px;line-height:1.8;">
-        粘贴或上传文本，<b>空行</b>作为分隔符：连续文字到空行为止视为一条独立话术，多个连续空行只算一个分隔；单条话术内部的单换行会保留。
-      </div>
+      <div class="field-hint" style="margin-bottom:12px;line-height:1.8;">空行作为分隔符。多个连续空行只算一个。单条内的单换行会保留。</div>
       <textarea class="input" id="import-text" rows="6" placeholder="粘贴多条话术，用空行分隔…"></textarea>
       <div class="row-actions">
         <button class="btn btn-ghost btn-sm" id="import-file">选择 .txt 文件</button>
@@ -2387,7 +2731,7 @@ function scriptsPanelHtml(){
         <div class="field-hint" style="margin-bottom:10px;">共解析出 <b id="import-count">0</b> 条，可逐条编辑或删除。</div>
         <div id="import-preview"></div>
         <div class="row-actions">
-          <button class="btn btn-primary btn-sm" id="import-confirm">确认导入到当前分组</button>
+          <button class="btn btn-primary btn-sm" id="import-confirm">确认导入</button>
           <button class="btn btn-ghost btn-sm" id="import-cancel">取消</button>
         </div>
       </div>
@@ -2397,7 +2741,7 @@ function scriptsPanelHtml(){
       <h3 class="panel-title">分组</h3>
       <div class="group-chips">${chips}</div>
       <div class="inline-form" style="margin-top:6px;">
-        <input class="input" id="new-group-name" placeholder="新分组名称，例如：晚安话术" style="max-width:240px;">
+        <input class="input" id="new-group-name" placeholder="新分组名称" style="max-width:240px;">
         <button class="btn btn-ghost btn-sm" id="add-group">新建分组</button>
         ${activeId ? `<button class="btn btn-ghost btn-sm" id="del-group">删除当前分组</button>` : ''}
       </div>
@@ -2415,19 +2759,15 @@ function scriptsPanelHtml(){
     ${importPanel}
     <div class="panel">
       <h3 class="panel-title">说明</h3>
-      <p class="page-sub" style="margin:0;">
-        对方的所有回复都来自这里。每次回复都会从当前分组中随机抽取，允许重复抽到同一条。
-      </p>
+      <p class="page-sub" style="margin:0;">对方的所有回复都来自这里。每次回复都会从当前分组中随机抽取，允许重复抽到同一条。</p>
     </div>`;
 }
 
 function bindScriptsPanel(){
   const active = getActiveGroup();
-  $$('[data-gid]').forEach(chip => {
-    chip.onclick = () => {
-      state.scripts.activeGroupId = chip.dataset.gid;
-      save(); renderStabBody();
-    };
+  $$('[data-gid]').forEach(chip => chip.onclick = () => {
+    state.scripts.activeGroupId = chip.dataset.gid;
+    save(); renderStabBody();
   });
   const addGroupBtn = $('#add-group');
   if (addGroupBtn) addGroupBtn.onclick = () => {
@@ -2467,15 +2807,12 @@ function bindScriptsPanel(){
     active.items.push({ id: uid(), text });
     save(); renderStabBody();
   };
-
   const importFileBtn = $('#import-file');
   if (importFileBtn) importFileBtn.onclick = () => {
     const fi = document.createElement('input');
-    fi.type = 'file';
-    fi.accept = '.txt,text/plain';
+    fi.type = 'file'; fi.accept = '.txt,text/plain';
     fi.onchange = () => {
-      const f = fi.files[0];
-      if (!f) return;
+      const f = fi.files[0]; if (!f) return;
       const reader = new FileReader();
       reader.onload = () => { $('#import-text').value = String(reader.result || ''); };
       reader.readAsText(f);
@@ -2485,7 +2822,7 @@ function bindScriptsPanel(){
   const importParseBtn = $('#import-parse');
   if (importParseBtn) importParseBtn.onclick = () => {
     const list = parseScripts($('#import-text').value);
-    if (!list.length){ toast('没有解析到任何话术，请检查是否用空行分隔'); return; }
+    if (!list.length){ toast('没有解析到任何话术'); return; }
     importPreviewItems = list.map(t => ({ id: uid(), text: t }));
     renderImportPreview();
   };
@@ -2499,15 +2836,13 @@ function bindScriptsPanel(){
     });
     importPreviewItems = null;
     save();
-    if (added) toast(`已导入 ${added} 条话术到「${active.name}」`);
-    else toast('没有有效内容可导入');
+    toast(added ? `已导入 ${added} 条` : '没有有效内容');
     renderStabBody();
   };
   const importCancelBtn = $('#import-cancel');
   if (importCancelBtn) importCancelBtn.onclick = () => {
     importPreviewItems = null;
-    const ta = $('#import-text');
-    if (ta) ta.value = '';
+    const ta = $('#import-text'); if (ta) ta.value = '';
     renderImportPreview();
   };
 }
@@ -2526,24 +2861,23 @@ function assetsPanelHtml(){
     <div class="panel">
       <h3 class="panel-title">我方头像</h3>
       <div class="asset-grid">${mkThumbs('self', state.assets.selfAvatars, state.current.selfAvatar)}</div>
-      <button class="btn btn-ghost btn-sm" data-upload="self">上传头像（可多选，短边撑满、居中裁切）</button>
+      <button class="btn btn-ghost btn-sm" data-upload="self">上传头像</button>
     </div>
     <div class="panel">
       <h3 class="panel-title">对方头像</h3>
       <div class="asset-grid">${mkThumbs('other', state.assets.otherAvatars, state.current.otherAvatar)}</div>
-      <button class="btn btn-ghost btn-sm" data-upload="other">上传头像（可多选，短边撑满、居中裁切）</button>
+      <button class="btn btn-ghost btn-sm" data-upload="other">上传头像</button>
     </div>
     <div class="panel">
       <h3 class="panel-title">聊天背景</h3>
       <div class="asset-grid">${mkThumbs('bg', state.assets.backgrounds, state.current.background)}</div>
-      <button class="btn btn-ghost btn-sm" data-upload="bg">上传背景（可多选，等比铺满、居中裁切）</button>
-      <div class="field-hint" style="margin-top:10px;">自动柔化并降低透明度，保证文字清晰可读。</div>
+      <button class="btn btn-ghost btn-sm" data-upload="bg">上传背景</button>
+      <div class="field-hint" style="margin-top:10px;">自动柔化并降低透明度。</div>
     </div>
     <div class="panel">
       <h3 class="panel-title">通话背景</h3>
       <div class="asset-grid">${mkThumbs('callbg', state.assets.callBackgrounds, state.current.callBackground)}</div>
-      <button class="btn btn-ghost btn-sm" data-upload="callbg">上传背景（可多选，等比铺满、居中裁切）</button>
-      <div class="field-hint" style="margin-top:10px;">独立于聊天背景，接听来电时自动应用，自动柔化。</div>
+      <button class="btn btn-ghost btn-sm" data-upload="callbg">上传背景</button>
     </div>
     <div class="panel">
       <h3 class="panel-title">表情包</h3>
@@ -2554,31 +2888,24 @@ function assetsPanelHtml(){
             <button class="thumb-del" data-delsticker="${url}">×</button>
           </div>`).join('') : '<div class="empty-hint">还没有上传表情。</div>'}
       </div>
-      <button class="btn btn-ghost btn-sm" data-upload="sticker">上传表情（可多选，支持 GIF 动图，最大 240×240）</button>
-      <div class="field-hint" style="margin-top:10px;">表情与聊天话术库独立，聊天中可随时发送。</div>
+      <button class="btn btn-ghost btn-sm" data-upload="sticker">上传表情（支持 GIF）</button>
     </div>
     <div class="panel">
       <h3 class="panel-title">一键更换</h3>
-      <p class="page-sub" style="margin:0 0 14px;">从已上传的素材中随机抽取，同时更换双方头像、聊天背景与通话背景。</p>
       <button class="btn btn-primary btn-sm" id="btn-shuffle">一键同时更换</button>
     </div>`;
 }
 
 function bindAssetsPanel(){
   const fileInput = document.createElement('input');
-  fileInput.type = 'file';
-  fileInput.accept = 'image/*';
-  fileInput.multiple = true;
+  fileInput.type = 'file'; fileInput.accept = 'image/*'; fileInput.multiple = true;
   fileInput.style.display = 'none';
   document.body.appendChild(fileInput);
   let uploadTarget = 'self';
 
-  $$('[data-upload]').forEach(btn => {
-    btn.onclick = () => {
-      uploadTarget = btn.dataset.upload;
-      fileInput.value = '';
-      fileInput.click();
-    };
+  $$('[data-upload]').forEach(btn => btn.onclick = () => {
+    uploadTarget = btn.dataset.upload;
+    fileInput.value = ''; fileInput.click();
   });
 
   fileInput.onchange = async () => {
@@ -2596,59 +2923,45 @@ function bindAssetsPanel(){
         if (uploadTarget === 'sticker') state.assets.stickers.push(url);
       }catch(e){}
     }
-    save();
-    renderStabBody();
-    applyChatLook();
-    toast('素材已添加');
+    save(); renderStabBody(); applyChatLook(); toast('素材已添加');
   };
 
-  $$('.thumb').forEach(thumb => {
-    thumb.onclick = e => {
-      if (e.target.classList.contains('thumb-del')) return;
-      if (thumb.dataset.sticker){ openLightbox(thumb.dataset.sticker); return; }
-      const kind = thumb.dataset.kind;
-      const url = thumb.dataset.url;
-      if (kind === 'self')   state.current.selfAvatar = url;
-      if (kind === 'other')  state.current.otherAvatar = url;
-      if (kind === 'bg')     state.current.background = url;
-      if (kind === 'callbg') state.current.callBackground = url;
-      save();
-      applyChatLook();
-      renderStabBody();
-    };
+  $$('.thumb').forEach(thumb => thumb.onclick = e => {
+    if (e.target.classList.contains('thumb-del')) return;
+    if (thumb.dataset.sticker){ openLightbox(thumb.dataset.sticker); return; }
+    const kind = thumb.dataset.kind, url = thumb.dataset.url;
+    if (kind === 'self')   state.current.selfAvatar = url;
+    if (kind === 'other')  state.current.otherAvatar = url;
+    if (kind === 'bg')     state.current.background = url;
+    if (kind === 'callbg') state.current.callBackground = url;
+    save(); applyChatLook(); renderStabBody();
   });
 
-  $$('.thumb-del').forEach(btn => {
-    btn.onclick = e => {
-      e.stopPropagation();
-      const kind = btn.dataset.delkind;
-      const url = btn.dataset.delurl;
-      const sticker = btn.dataset.delsticker;
-
-      if (sticker){
-        state.assets.stickers = state.assets.stickers.filter(u => u !== sticker);
-        save(); renderStabBody(); return;
-      }
-      if (kind === 'self'){
-        state.assets.selfAvatars = state.assets.selfAvatars.filter(u => u !== url);
-        if (state.current.selfAvatar === url) state.current.selfAvatar = state.assets.selfAvatars[0] || null;
-      }
-      if (kind === 'other'){
-        state.assets.otherAvatars = state.assets.otherAvatars.filter(u => u !== url);
-        if (state.current.otherAvatar === url) state.current.otherAvatar = state.assets.otherAvatars[0] || null;
-      }
-      if (kind === 'bg'){
-        state.assets.backgrounds = state.assets.backgrounds.filter(u => u !== url);
-        if (state.current.background === url) state.current.background = state.assets.backgrounds[0] || null;
-      }
-      if (kind === 'callbg'){
-        state.assets.callBackgrounds = state.assets.callBackgrounds.filter(u => u !== url);
-        if (state.current.callBackground === url) state.current.callBackground = state.assets.callBackgrounds[0] || null;
-      }
-      save();
-      applyChatLook();
-      renderStabBody();
-    };
+  $$('.thumb-del').forEach(btn => btn.onclick = e => {
+    e.stopPropagation();
+    const kind = btn.dataset.delkind, url = btn.dataset.delurl;
+    const sticker = btn.dataset.delsticker;
+    if (sticker){
+      state.assets.stickers = state.assets.stickers.filter(u => u !== sticker);
+      save(); renderStabBody(); return;
+    }
+    if (kind === 'self'){
+      state.assets.selfAvatars = state.assets.selfAvatars.filter(u => u !== url);
+      if (state.current.selfAvatar === url) state.current.selfAvatar = state.assets.selfAvatars[0] || null;
+    }
+    if (kind === 'other'){
+      state.assets.otherAvatars = state.assets.otherAvatars.filter(u => u !== url);
+      if (state.current.otherAvatar === url) state.current.otherAvatar = state.assets.otherAvatars[0] || null;
+    }
+    if (kind === 'bg'){
+      state.assets.backgrounds = state.assets.backgrounds.filter(u => u !== url);
+      if (state.current.background === url) state.current.background = state.assets.backgrounds[0] || null;
+    }
+    if (kind === 'callbg'){
+      state.assets.callBackgrounds = state.assets.callBackgrounds.filter(u => u !== url);
+      if (state.current.callBackground === url) state.current.callBackground = state.assets.callBackgrounds[0] || null;
+    }
+    save(); applyChatLook(); renderStabBody();
   });
 
   const shuffleBtn = $('#btn-shuffle');
@@ -2662,10 +2975,7 @@ function bindAssetsPanel(){
     if (s2) state.current.otherAvatar = s2;
     if (s3) state.current.background = s3;
     if (s4) state.current.callBackground = s4;
-    save();
-    applyChatLook();
-    renderStabBody();
-    toast('已随机更换');
+    save(); applyChatLook(); renderStabBody(); toast('已随机更换');
   };
 }
 
@@ -2674,7 +2984,7 @@ function dataPanelHtml(){
   return `
     <div class="panel">
       <h3 class="panel-title">数据管理</h3>
-      <p class="page-sub" style="margin:0 0 16px;">所有数据保存在当前浏览器本地，不会上传到任何服务器。</p>
+      <p class="page-sub" style="margin:0 0 16px;">所有数据保存在当前浏览器本地。</p>
       <div class="row-actions" style="margin-top:0;">
         <button class="btn btn-ghost btn-sm" id="btn-export">导出备份</button>
         <button class="btn btn-ghost btn-sm" id="btn-import">导入备份</button>
@@ -2691,7 +3001,7 @@ function dataPanelHtml(){
       <div class="rec-row"><span>经期记录</span><span class="muted">${state.cycle.records.length} 条</span></div>
       <div class="rec-row"><span>问卷</span><span class="muted">${state.surveys.length} 份</span></div>
       <div class="rec-row"><span>信件</span><span class="muted">${state.mailbox.letters.length} 封</span></div>
-      <div class="rec-row"><span>信件素材</span><span class="muted">${state.mailbox.peerPool.length} 条</span></div>
+      <div class="rec-row"><span>状态数</span><span class="muted">${state.peerState.library.length} 个</span></div>
     </div>`;
 }
 
@@ -2706,20 +3016,15 @@ function bindDataPanel(){
   };
   $('#btn-import').onclick = () => {
     const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json,application/json';
+    input.type = 'file'; input.accept = '.json,application/json';
     input.onchange = () => {
-      const f = input.files[0];
-      if (!f) return;
+      const f = input.files[0]; if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
         try{
           const data = JSON.parse(reader.result);
           state = deepMerge(defaultState(), data);
-          save();
-          applyChatLook();
-          renderStabBody();
-          toast('导入成功');
+          save(); applyChatLook(); renderStabBody(); toast('导入成功');
         }catch(e){ toast('文件格式不正确'); }
       };
       reader.readAsText(f);
@@ -2727,72 +3032,53 @@ function bindDataPanel(){
     input.click();
   };
   $('#btn-reset').onclick = () => {
-    if (!confirm('确定清空全部数据吗？此操作不可撤销。')) return;
+    if (!confirm('确定清空全部数据吗？')) return;
     clearAllTimers();
     state = defaultState();
-    save();
-    applyChatLook();
-    renderStabBody();
-    renderChat();
+    save(); applyChatLook(); renderStabBody(); renderChat();
     toast('已清空');
   };
 }
 
-/* ============ 聊天事件 ============ */
+/* 聊天事件 */
 function bindChatEvents(){
   const input = $('#chat-input');
-
   $('#btn-send').onclick = sendSelfMessage;
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey){
-      e.preventDefault();
-      sendSelfMessage();
-    }
+    if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendSelfMessage(); }
   });
   input.addEventListener('input', () => {
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 130) + 'px';
   });
-
   $('#btn-send-image').onclick = pickAndSendImages;
   $('#btn-sticker').onclick = toggleStickerPanel;
   $('#btn-upload-stickers').onclick = uploadStickers;
-
   $('#btn-peer-say').onclick = triggerPeerSay;
-  $('#btn-call').onclick = () => openCallModal();
-
+  $('#btn-call').onclick = () => {
+    if (isBlocked()){ toast('已拉黑对方'); return; }
+    openCallModal();
+  };
   $('#btn-clear').onclick = () => {
     if (!confirm('确定清空聊天记录吗？')) return;
     clearAllTimers();
-    state.messages = [];
-    renderedMsgIds.clear();
-    setReplyTarget(null);
-    save();
-    renderMessages();
-    setPeerStatus('在线');
-    toast('聊天已清空');
+    state.messages = []; renderedMsgIds.clear(); setReplyTarget(null);
+    save(); renderMessages(); toast('聊天已清空');
   };
-
   $('#call-modal').onclick = e => {
-    if (e.target.id === 'call-modal'){
-      if (callState === 'incoming'){
-        $('#call-status').textContent = '已拒绝';
-        $('#call-actions').innerHTML = '';
-        setTimeout(closeCallModal, 600);
-      }
+    if (e.target.id === 'call-modal' && callState === 'incoming'){
+      $('#call-status').textContent = '已拒绝';
+      $('#call-actions').innerHTML = '';
+      setTimeout(closeCallModal, 600);
     }
   };
-
-  /* 点击图片放大 */
   $('#chat-scroll').addEventListener('click', e => {
     const img = e.target.closest('.msg-image');
     if (img){ e.stopPropagation(); openLightbox(img.src); return; }
-
     const bubble = e.target.closest('.bubble');
     if (!bubble || bubble.classList.contains('typing')) return;
     if (bubble.classList.contains('image-bubble')) return;
     if (window.getSelection && String(window.getSelection()).length) return;
-
     const row = bubble.closest('.msg-row');
     const mid = row && row.dataset.mid;
     if (!mid) return;
@@ -2801,8 +3087,6 @@ function bindChatEvents(){
     setReplyTarget(msg);
     $('#chat-input').focus();
   });
-
-  /* 表情面板外部点击关闭 */
   document.addEventListener('click', e => {
     const panel = $('#sticker-panel');
     if (!panel || !panel.classList.contains('show')) return;
@@ -2810,25 +3094,21 @@ function bindChatEvents(){
     if (e.target.closest('#btn-sticker')) return;
     closeStickerPanel();
   });
-
   $('#lightbox').onclick = e => {
     if (e.target.id === 'lightbox' || e.target.id === 'lightbox-img') closeLightbox();
   };
-
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape'){ closeLightbox(); closeStickerPanel(); }
+    if (e.key === 'Escape'){ closeLightbox(); closeStickerPanel(); closeMobileSidebar(); }
   });
 }
 
 function triggerPeerSay(){
   const g = getActiveGroup();
-  if (!g || !g.items.length){ toast('话术库为空，请先到「设置 → 话术库」添加内容'); return; }
+  if (!g || !g.items.length){ toast('话术库为空'); return; }
   if (isTyping) return;
   const userMsgs = state.messages.filter(m => m.side === 'self');
   let quote = null;
-  if (userMsgs.length && Math.random() < 0.4){
-    quote = snapshotForQuote(userMsgs[userMsgs.length - 1]);
-  }
+  if (userMsgs.length && Math.random() < 0.4) quote = snapshotForQuote(userMsgs[userMsgs.length - 1]);
   setTyping(true);
   later(() => {
     setTyping(false);
@@ -2837,22 +3117,20 @@ function triggerPeerSay(){
   }, rand(1200, 2400));
 }
 
-/* ============ 初始化 ============ */
+/* 初始化 */
 function init(){
   loadState();
 
   state.messages.forEach(m => { if (!m.id) m.id = uid(); });
   renderedMsgIds = new Set(state.messages.map(m => m.id));
 
-  $$('.nav-item').forEach(btn => {
-    btn.onclick = () => switchView(btn.dataset.view);
-  });
-
+  bindSidebar();
+  applySidebarState();
   bindChatEvents();
   bindFloatDrag();
+
+  renderSidebarSessions();
   renderChat();
-  setPeerStatus('在线');
-  renderReplyBar();
 
   resumeOfflineQueue();
   scheduleAutoCall();
