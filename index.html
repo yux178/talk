@@ -33,14 +33,12 @@ input,textarea,select{font-family:inherit;font-size:14px;color:var(--text);}
 ::-webkit-scrollbar-track{background:transparent;}
 
 .global-menu-btn{
-  display:none;position:fixed;
-  top:calc(10px + var(--safe-top));left:12px;
+  display:none;position:fixed;top:calc(10px + var(--safe-top));left:12px;
   z-index:95;width:44px;height:44px;border-radius:12px;
   border:1px solid var(--line-strong);background:var(--surface);
   color:var(--text-2);font-size:20px;cursor:pointer;
-  align-items:center;justify-content:center;
-  box-shadow:var(--shadow);transition:all .22s ease;
-  touch-action:manipulation;
+  align-items:center;justify-content:center;box-shadow:var(--shadow);
+  transition:all .22s ease;touch-action:manipulation;
 }
 .global-menu-btn:active{transform:scale(.95);background:var(--surface-2);}
 @media (max-width:768px){.global-menu-btn{display:flex;}}
@@ -704,7 +702,6 @@ textarea.input{resize:vertical;line-height:1.7;}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============ 基础工具 ============ */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -723,7 +720,6 @@ function toast(msg){
   t._tid = setTimeout(() => t.classList.remove('show'), 2400);
 }
 
-/* ============ 数据安全 ============ */
 const STORAGE_KEY = 'realsim_chat_v1';
 const BACKUP_KEY  = 'realsim_chat_v1_backup';
 const LEGACY_KEYS = ['realsim_chat_v1', 'realsim_chat', 'realsimChat', 'sim_chat_v1'];
@@ -904,7 +900,6 @@ function migrateSurveys(){
   });
 }
 
-/* ============ 状态辅助 ============ */
 function getCurrentState(){
   return state.peerState.library.find(s => s.key === state.peerState.current)
     || state.peerState.library[0];
@@ -963,7 +958,6 @@ function updateStateDisplays(){
   renderSidebarSessions();
 }
 
-/* ============ 定时器 ============ */
 let pendingTimers = [];
 function later(fn, ms){
   const id = setTimeout(() => {
@@ -983,7 +977,6 @@ function clearAllTimers(){
   isTyping = false;
 }
 
-/* ============ 图片 ============ */
 function readAsDataURL(file){
   return new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -1030,7 +1023,6 @@ function setAvatarEl(el, url, fallback){
   else { el.style.backgroundImage = 'none'; el.textContent = fallback || ''; }
 }
 
-/* ============ 通知 ============ */
 async function ensureNotificationPermission(){
   if (!('Notification' in window)) return false;
   if (Notification.permission === 'granted') return true;
@@ -1046,7 +1038,6 @@ function pushNotification(title, body, tag){
   try{ new Notification(title, { body, tag }); }catch(e){}
 }
 
-/* ============ PWA ============ */
 function svgToDataUrl(svg){
   try{ return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg))); }
   catch(e){ return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
@@ -1125,7 +1116,6 @@ async function triggerInstall(){
   }
 }
 
-/* ============ 侧边栏 ============ */
 function applySidebarState(){
   const sb = $('#sidebar');
   if (!sb) return;
@@ -1195,7 +1185,6 @@ function bindSidebar(){
   });
 }
 
-/* ============ 视图切换 ============ */
 function switchView(name){
   $$('.nav-item[data-view]').forEach(b => {
     b.classList.toggle('active', b.dataset.view === name);
@@ -1212,7 +1201,6 @@ function switchView(name){
   renderSidebarSessions();
 }
 
-/* ============ 聊天核心 ============ */
 let isTyping = false;
 let replyInFlight = false;
 let renderedMsgIds = new Set();
@@ -1606,7 +1594,6 @@ function renderChat(){
   renderReplyBar();
 }
 
-/* ============ 通话 & 悬浮窗 ============ */
 let callTimer = null, callTimeoutTimer = null, autoCallTimer = null, callSeconds = 0;
 let callState = 'idle';
 
@@ -1780,7 +1767,6 @@ function scheduleAutoCall(){
   }, rand(min, max) * 1000);
 }
 
-/* ============ 图片/表情 ============ */
 function openLightbox(src){
   const lb = $('#lightbox'), img = $('#lightbox-img');
   if (!lb || !img) return;
@@ -1845,7 +1831,6 @@ async function uploadStickers(){
   input.click();
 }
 
-/* ============ 经期 ============ */
 function addDays(dateStr, n){ const d = new Date(dateStr + 'T00:00:00'); d.setDate(d.getDate() + n); return d; }
 function todayStr(){ const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
 function dateToStr(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
@@ -1948,7 +1933,6 @@ function renderCycle(){
   });
 }
 
-/* ============ 卡牌 ============ */
 const MAJOR_ARCANA = [
   ['愚人','The Fool','新的开始、未知的冒险与纯粹的自由'],['魔术师','The Magician','创造力、行动力与掌控局面'],
   ['女祭司','The High Priestess','直觉、内在智慧与静观'],['皇后','The Empress','丰盛、滋养与温柔的力量'],
@@ -2111,7 +2095,6 @@ function doDraw(){
   save();
 }
 
-/* ============ 问卷 ============ */
 function renderSurvey(){
   const page = $('#page-survey');
   if (!page) return;
@@ -2310,7 +2293,6 @@ function schedulePeerSurveyAnswer(m){
   }, readDelay);
 }
 
-/* ============ 信箱 ============ */
 let mailTab = 'inbox';
 let activeLetterId = null;
 let mailComposeOpen = false;
@@ -2531,7 +2513,6 @@ function renderMailbox(){
   };
 }
 
-/* ============ 设置 ============ */
 let currentStab = 'rhythm';
 let importPreviewItems = null;
 
@@ -2684,37 +2665,50 @@ function bindStatePanel(){
   const ruleNotify = $('#rule-notify');
   if (ruleNotify) ruleNotify.onchange = e => { state.peerStateRules.notifyOnChange = e.target.checked; save(); };
 }
+
 function parseScripts(text){
   if (!text) return [];
-  const normalized = text.replace(/\r\n?/g, '\n');
-  return normalized.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  return text.replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map(s => s.trim())
+    .filter(Boolean);
 }
 function renderImportPreview(){
-  const wrap = $('#import-preview-wrap'), list = $('#import-preview'), countEl = $('#import-count');
+  const wrap = $('#import-preview-wrap'), list = $('#import-preview');
+  const countEl = $('#import-count'), hintEl = $('#import-hint'), confirmBtn = $('#import-confirm');
   if (!wrap || !list || !countEl) return;
   if (!importPreviewItems || !importPreviewItems.length){
-    wrap.style.display = 'none'; list.innerHTML = ''; return;
+    if (hintEl) hintEl.style.display = 'none';
+    wrap.style.display = 'none';
+    list.innerHTML = '';
+    if (confirmBtn) confirmBtn.disabled = true;
+    return;
   }
-  wrap.style.display = 'block';
+  if (hintEl) hintEl.style.display = 'block';
   countEl.textContent = importPreviewItems.length;
+  wrap.style.display = 'block';
   list.innerHTML = '';
   importPreviewItems.forEach(it => {
     const row = document.createElement('div');
     row.className = 'script-item';
-    const ta = document.createElement('textarea');
-    ta.className = 'input'; ta.rows = 2; ta.value = it.text;
-    ta.style.flex = '1';
-    ta.oninput = () => { it.text = ta.value; };
+    const input = document.createElement('input');
+    input.className = 'input';
+    input.value = it.text;
+    input.oninput = () => { it.text = input.value; };
     const del = document.createElement('button');
-    del.className = 'icon-btn'; del.textContent = '×';
+    del.className = 'icon-btn';
+    del.textContent = '×';
     del.onclick = () => {
       importPreviewItems = importPreviewItems.filter(x => x !== it);
       renderImportPreview();
     };
-    row.appendChild(ta); row.appendChild(del);
+    row.appendChild(input);
+    row.appendChild(del);
     list.appendChild(row);
   });
+  if (confirmBtn) confirmBtn.disabled = false;
 }
+
 function rhythmPanelHtml(){
   const s = state.settings;
   return `
@@ -2874,19 +2868,14 @@ function scriptsPanelHtml(){
   const importPanel = `
     <div class="panel">
       <h3 class="panel-title">批量导入话术</h3>
-      <div class="field-hint" style="margin-bottom:12px;line-height:1.8;">空行作为分隔符。多个连续空行只算一个。</div>
-      <textarea class="input" id="import-text" rows="6" placeholder="粘贴多条话术，用空行分隔…"></textarea>
-      <div class="row-actions">
-        <button class="btn btn-ghost btn-sm" id="import-file">选择 .txt 文件</button>
-        <button class="btn btn-primary btn-sm" id="import-parse">解析预览</button>
-      </div>
-      <div id="import-preview-wrap" style="display:none;margin-top:18px;">
-        <div class="field-hint" style="margin-bottom:10px;">共解析出 <b id="import-count">0</b> 条。</div>
+      <textarea class="input" id="import-text" rows="6" placeholder="每行一条话术，直接粘贴"></textarea>
+      <div class="field-hint" id="import-hint" style="margin-top:10px;display:none;">共 <b id="import-count">0</b> 条</div>
+      <div id="import-preview-wrap" style="display:none;margin-top:12px;">
         <div id="import-preview"></div>
-        <div class="row-actions">
-          <button class="btn btn-primary btn-sm" id="import-confirm">确认导入</button>
-          <button class="btn btn-ghost btn-sm" id="import-cancel">取消</button>
-        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-primary btn-sm" id="import-confirm" disabled>确认导入</button>
+        <button class="btn btn-ghost btn-sm" id="import-cancel">清空</button>
       </div>
     </div>`;
   return `
@@ -2963,34 +2952,24 @@ function bindScriptsPanel(){
     active.items.push({ id: uid(), text });
     save(); renderStabBody();
   };
-  const importFileBtn = $('#import-file');
-  if (importFileBtn) importFileBtn.onclick = () => {
-    const fi = document.createElement('input');
-    fi.type = 'file'; fi.accept = '.txt,text/plain';
-    fi.onchange = () => {
-      const f = fi.files[0]; if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => { $('#import-text').value = String(reader.result || ''); };
-      reader.readAsText(f);
+  const importTextarea = $('#import-text');
+  if (importTextarea){
+    importTextarea.oninput = () => {
+      const list = parseScripts(importTextarea.value);
+      importPreviewItems = list.map(t => ({ id: uid(), text: t }));
+      renderImportPreview();
     };
-    fi.click();
-  };
-  const importParseBtn = $('#import-parse');
-  if (importParseBtn) importParseBtn.onclick = () => {
-    const list = parseScripts($('#import-text').value);
-    if (!list.length){ toast('没有解析到任何话术'); return; }
-    importPreviewItems = list.map(t => ({ id: uid(), text: t }));
-    renderImportPreview();
-  };
+  }
   const importConfirmBtn = $('#import-confirm');
   if (importConfirmBtn && active) importConfirmBtn.onclick = () => {
-    if (!importPreviewItems || !importPreviewItems.length){ toast('没有可导入的话术'); return; }
+    if (!importPreviewItems || !importPreviewItems.length){ toast('没有可导入的内容'); return; }
     let added = 0;
     importPreviewItems.forEach(it => {
       const t = (it.text || '').trim();
       if (t){ active.items.push({ id: uid(), text: t }); added++; }
     });
     importPreviewItems = null;
+    const ta = $('#import-text'); if (ta) ta.value = '';
     save();
     toast(added ? `已导入 ${added} 条` : '没有有效内容');
     renderStabBody();
@@ -3002,43 +2981,44 @@ function bindScriptsPanel(){
     renderImportPreview();
   };
 }
+
 function assetsPanelHtml(){
-  const mkThumbs = (kind, list, currentUrl) => {
+  const mkThumbs = (kind, list, currentUrl, listKey) => {
     if (!list.length) return '<div class="empty-hint">还没有上传图片。</div>';
-    return list.map(url => `
-      <div class="thumb ${url === currentUrl ? 'active' : ''}" data-kind="${kind}" data-url="${url}">
+    return list.map((url, i) => `
+      <div class="thumb ${url === currentUrl ? 'active' : ''}" data-kind="${kind}" data-list="${listKey}" data-index="${i}">
         <img src="${url}" alt="">
-        <button class="thumb-del" data-delkind="${kind}" data-delurl="${url}">×</button>
+        <button class="thumb-del" data-delkind="${kind}" data-list="${listKey}" data-index="${i}">×</button>
       </div>`).join('');
   };
   return `
     <div class="panel">
       <h3 class="panel-title">我方头像</h3>
-      <div class="asset-grid">${mkThumbs('self', state.assets.selfAvatars, state.current.selfAvatar)}</div>
+      <div class="asset-grid">${mkThumbs('self', state.assets.selfAvatars, state.current.selfAvatar, 'selfAvatars')}</div>
       <button class="btn btn-ghost btn-sm" data-upload="self">上传头像</button>
     </div>
     <div class="panel">
       <h3 class="panel-title">对方头像</h3>
-      <div class="asset-grid">${mkThumbs('other', state.assets.otherAvatars, state.current.otherAvatar)}</div>
+      <div class="asset-grid">${mkThumbs('other', state.assets.otherAvatars, state.current.otherAvatar, 'otherAvatars')}</div>
       <button class="btn btn-ghost btn-sm" data-upload="other">上传头像</button>
     </div>
     <div class="panel">
       <h3 class="panel-title">聊天背景</h3>
-      <div class="asset-grid">${mkThumbs('bg', state.assets.backgrounds, state.current.background)}</div>
+      <div class="asset-grid">${mkThumbs('bg', state.assets.backgrounds, state.current.background, 'backgrounds')}</div>
       <button class="btn btn-ghost btn-sm" data-upload="bg">上传背景</button>
     </div>
     <div class="panel">
       <h3 class="panel-title">通话背景</h3>
-      <div class="asset-grid">${mkThumbs('callbg', state.assets.callBackgrounds, state.current.callBackground)}</div>
+      <div class="asset-grid">${mkThumbs('callbg', state.assets.callBackgrounds, state.current.callBackground, 'callBackgrounds')}</div>
       <button class="btn btn-ghost btn-sm" data-upload="callbg">上传背景</button>
     </div>
     <div class="panel">
       <h3 class="panel-title">表情包</h3>
       <div class="asset-grid">
-        ${state.assets.stickers.length ? state.assets.stickers.map(url => `
-          <div class="thumb" data-sticker="${url}">
+        ${state.assets.stickers.length ? state.assets.stickers.map((url, i) => `
+          <div class="thumb" data-kind="sticker" data-list="stickers" data-index="${i}">
             <img src="${url}" alt="">
-            <button class="thumb-del" data-delsticker="${url}">×</button>
+            <button class="thumb-del" data-delkind="sticker" data-list="stickers" data-index="${i}">×</button>
           </div>`).join('') : '<div class="empty-hint">还没有上传表情。</div>'}
       </div>
       <button class="btn btn-ghost btn-sm" data-upload="sticker">上传表情（支持 GIF）</button>
@@ -3054,10 +3034,12 @@ function bindAssetsPanel(){
   fileInput.style.display = 'none';
   document.body.appendChild(fileInput);
   let uploadTarget = 'self';
+
   $$('[data-upload]').forEach(btn => btn.onclick = () => {
     uploadTarget = btn.dataset.upload;
     fileInput.value = ''; fileInput.click();
   });
+
   fileInput.onchange = async () => {
     const files = Array.from(fileInput.files || []);
     if (!files.length) return;
@@ -3066,51 +3048,67 @@ function bindAssetsPanel(){
     for (const f of files){
       try{
         const url = await processImageFile(f, maxSide, isBg ? 0.82 : 0.85);
-        if (uploadTarget === 'self')   state.assets.selfAvatars.push(url);
-        if (uploadTarget === 'other')  state.assets.otherAvatars.push(url);
-        if (uploadTarget === 'bg')     state.assets.backgrounds.push(url);
-        if (uploadTarget === 'callbg') state.assets.callBackgrounds.push(url);
+        if (uploadTarget === 'self')    state.assets.selfAvatars.push(url);
+        if (uploadTarget === 'other')   state.assets.otherAvatars.push(url);
+        if (uploadTarget === 'bg')      state.assets.backgrounds.push(url);
+        if (uploadTarget === 'callbg')  state.assets.callBackgrounds.push(url);
         if (uploadTarget === 'sticker') state.assets.stickers.push(url);
       }catch(e){}
     }
     save(); renderStabBody(); applyChatLook(); toast('素材已添加');
   };
+
   $$('.thumb').forEach(thumb => thumb.onclick = e => {
     if (e.target.classList.contains('thumb-del')) return;
-    if (thumb.dataset.sticker){ openLightbox(thumb.dataset.sticker); return; }
-    const kind = thumb.dataset.kind, url = thumb.dataset.url;
+    const kind = thumb.dataset.kind;
+    const listKey = thumb.dataset.list;
+    const idx = Number(thumb.dataset.index);
+    if (!listKey || isNaN(idx)) return;
+    const list = state.assets[listKey];
+    if (!Array.isArray(list)) return;
+    const url = list[idx];
+    if (!url) return;
+
+    if (kind === 'sticker'){ openLightbox(url); return; }
+
     if (kind === 'self')   state.current.selfAvatar = url;
     if (kind === 'other')  state.current.otherAvatar = url;
     if (kind === 'bg')     state.current.background = url;
     if (kind === 'callbg') state.current.callBackground = url;
-    save(); applyChatLook(); renderStabBody();
+
+    save();
+    applyChatLook();
+    renderStabBody();
+    toast('已切换');
   });
+
   $$('.thumb-del').forEach(btn => btn.onclick = e => {
     e.stopPropagation();
-    const kind = btn.dataset.delkind, url = btn.dataset.delurl;
-    const sticker = btn.dataset.delsticker;
-    if (sticker){
-      state.assets.stickers = state.assets.stickers.filter(u => u !== sticker);
-      save(); renderStabBody(); return;
-    }
-    if (kind === 'self'){
-      state.assets.selfAvatars = state.assets.selfAvatars.filter(u => u !== url);
-      if (state.current.selfAvatar === url) state.current.selfAvatar = state.assets.selfAvatars[0] || null;
-    }
-    if (kind === 'other'){
-      state.assets.otherAvatars = state.assets.otherAvatars.filter(u => u !== url);
-      if (state.current.otherAvatar === url) state.current.otherAvatar = state.assets.otherAvatars[0] || null;
-    }
-    if (kind === 'bg'){
-      state.assets.backgrounds = state.assets.backgrounds.filter(u => u !== url);
-      if (state.current.background === url) state.current.background = state.assets.backgrounds[0] || null;
-    }
-    if (kind === 'callbg'){
-      state.assets.callBackgrounds = state.assets.callBackgrounds.filter(u => u !== url);
-      if (state.current.callBackground === url) state.current.callBackground = state.assets.callBackgrounds[0] || null;
-    }
-    save(); applyChatLook(); renderStabBody();
+    const kind = btn.dataset.delkind;
+    const listKey = btn.dataset.list;
+    const idx = Number(btn.dataset.index);
+    if (!listKey || isNaN(idx)) return;
+    const list = state.assets[listKey];
+    if (!Array.isArray(list)) return;
+    const url = list[idx];
+    if (!url) return;
+
+    list.splice(idx, 1);
+
+    if (kind === 'self' && state.current.selfAvatar === url)
+      state.current.selfAvatar = state.assets.selfAvatars[0] || null;
+    if (kind === 'other' && state.current.otherAvatar === url)
+      state.current.otherAvatar = state.assets.otherAvatars[0] || null;
+    if (kind === 'bg' && state.current.background === url)
+      state.current.background = state.assets.backgrounds[0] || null;
+    if (kind === 'callbg' && state.current.callBackground === url)
+      state.current.callBackground = state.assets.callBackgrounds[0] || null;
+
+    save();
+    applyChatLook();
+    renderStabBody();
   });
+
   const shuffleBtn = $('#btn-shuffle');
   if (shuffleBtn) shuffleBtn.onclick = () => {
     const pick = arr => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
@@ -3125,6 +3123,7 @@ function bindAssetsPanel(){
     save(); applyChatLook(); renderStabBody(); toast('已随机更换');
   };
 }
+
 function dataPanelHtml(){
   const backupExists = (() => { try { return !!localStorage.getItem(BACKUP_KEY); } catch(e){ return false; } })();
   const sourceLabel = {
@@ -3227,7 +3226,6 @@ function bindDataPanel(){
   };
 }
 
-/* ============ 聊天事件 ============ */
 function bindChatEvents(){
   const input = $('#chat-input');
   $('#btn-send').onclick = sendSelfMessage;
@@ -3311,7 +3309,6 @@ function triggerPeerSay(){
   }, rand(1200, 2400));
 }
 
-/* ============ 初始化 ============ */
 function init(){
   loadState();
   state.messages.forEach(m => { if (!m.id) m.id = uid(); });
