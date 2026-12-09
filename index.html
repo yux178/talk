@@ -1,6 +1,3 @@
-本次只改了三个模块：**头像**（明确“我的头像 / 沈星回头像”两个独立面板，点击缩略图实时切换）、**通话**（悬浮窗 z-index 提升、PWA 下正常拖拽与跨页保持，主动来电默认低频）、**话术字卡**（搜索框 + 只看重复筛选，导入仍为一行一条）。其余功能与样式保持原样。以下为完整源码：
-
-```html
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -223,6 +220,15 @@ textarea.input{resize:vertical;line-height:1.7;}
 .chip{padding:8px 16px;border-radius:20px;border:1px solid var(--line-strong);background:var(--surface);
   color:var(--text-2);font-size:12.5px;cursor:pointer;transition:all .26s ease;touch-action:manipulation;}
 .chip.active{background:var(--accent-soft);border-color:#dbe6df;color:var(--accent-text);}
+.group-chip-wrap{display:inline-flex;align-items:center;gap:4px;}
+.group-fold-btn{width:30px;height:32px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface);
+  color:var(--text-3);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .24s ease;touch-action:manipulation;flex:none;}
+.group-fold-btn:hover{background:var(--surface-2);color:var(--text);}
+.group-fold-btn.collapsed{background:var(--accent-soft);border-color:#dbe6df;color:var(--accent-text);}
+.group-collapse-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.panel-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
+.panel-head-row .panel-title{margin:0;}
 .script-item{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);}
 .script-item:last-child{border-bottom:none;}
 .script-item .input{flex:1;}
@@ -354,6 +360,22 @@ textarea.input{resize:vertical;line-height:1.7;}
   color:#b98d8d;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
   flex:none;touch-action:manipulation;}
 .call-float-end:hover{background:#f7eeee;}
+#script-picker-modal{z-index:260;}
+.script-picker-card{width:min(560px,94vw);max-height:min(640px,82vh);background:var(--surface);border-radius:18px;
+  box-shadow:var(--shadow-lg);display:flex;flex-direction:column;padding:20px 20px 14px;
+  transform:translateY(12px) scale(.98);transition:transform .4s cubic-bezier(.3,.1,.2,1);}
+.modal-mask.show .script-picker-card{transform:none;}
+.sp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex:none;}
+.sp-title{font-size:15px;letter-spacing:.5px;margin-bottom:4px;}
+.sp-sub{font-size:11.5px;color:var(--text-3);line-height:1.6;}
+.sp-groups{margin-bottom:10px;flex:none;}
+.sp-search{flex:none;}
+.sp-list{flex:1;overflow-y:auto;margin-top:12px;min-height:120px;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch;}
+.sp-item{display:block;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--line);
+  padding:12px 10px;font-size:13.5px;line-height:1.7;color:var(--text);cursor:pointer;border-radius:8px;
+  transition:background .22s ease,color .22s ease;touch-action:manipulation;white-space:normal;word-break:break-word;}
+.sp-item:last-child{border-bottom:none;}
+.sp-item:hover,.sp-item:active{background:var(--accent-soft);color:var(--accent-text);}
 .lightbox{position:fixed;inset:0;z-index:300;background:rgba(40,40,36,.72);display:none;
   align-items:center;justify-content:center;padding:40px;backdrop-filter:blur(4px);}
 .lightbox.show{display:flex;animation:lbFade .25s ease;}
@@ -451,6 +473,10 @@ textarea.input{resize:vertical;line-height:1.7;}
   .call-float-name{font-size:12px;}
   .call-float-time{font-size:10.5px;}
   .call-float-end{width:34px;height:34px;font-size:16px;}
+  .script-picker-card{padding:16px 14px 10px;max-height:82vh;}
+  .sp-title{font-size:14px;}
+  .sp-item{font-size:13px;padding:11px 8px;}
+  .group-fold-btn{width:34px;height:34px;font-size:13px;}
   .sticker-panel{bottom:calc(80px + var(--safe-bottom));padding:14px;max-height:320px;}
   .sticker-item{width:60px;height:60px;}
   .sticker-grid{max-height:220px;}
@@ -539,6 +565,17 @@ textarea.input{resize:vertical;line-height:1.7;}
   <div class="call-float-info"><div class="call-float-name" id="call-float-name">沈星回</div><div class="call-float-time" id="call-float-time">00:00</div></div>
   <button class="call-float-end" id="call-float-end" title="挂断">×</button>
 </div>
+<div class="modal-mask" id="script-picker-modal">
+  <div class="script-picker-card">
+    <div class="sp-head">
+      <div><div class="sp-title">从话术库选用</div><div class="sp-sub" id="sp-sub">点击一条话术，直接填入信件正文</div></div>
+      <button class="icon-btn" id="sp-close" title="关闭">×</button>
+    </div>
+    <div class="group-chips sp-groups" id="sp-groups"></div>
+    <input class="input sp-search" id="sp-search" placeholder="搜索话术关键词">
+    <div class="sp-list" id="sp-list"></div>
+  </div>
+</div>
 <div class="lightbox" id="lightbox"><img id="lightbox-img" src="" alt=""></div>
 <div class="sticker-panel" id="sticker-panel"><div class="sticker-grid" id="sticker-grid"></div><div class="row-actions" style="margin-top:0;"><button class="btn btn-primary btn-sm" id="btn-upload-stickers">上传表情</button></div></div>
 <div class="toast" id="toast"></div>
@@ -577,7 +614,7 @@ function defaultState(){
       {id:'s3',text:'嗯，听你的。'},
       {id:'s4',text:'外面风大，记得添件衣服。'},
       {id:'s5',text:'想见你，可以吗？'}
-    ]}],activeGroupId:'g1'},
+    ]}],activeGroupId:'g1',collapsed:{}},
     messages:[],offlineQueue:[],cycle:{records:[],reminderDays:3},surveys:[],cardLogs:[],
     mailbox:{letters:[],peerPool:[],autoSend:true,minInterval:300,maxInterval:900,chance:30}
   };
@@ -618,6 +655,8 @@ function ensureArrays(){
   if(state.scripts.groups.length===0){state.scripts.groups=[{id:'g1',name:'默认分组',items:[]}];state.scripts.activeGroupId='g1';}
   if(!state.scripts.activeGroupId||!state.scripts.groups.find(g=>g.id===state.scripts.activeGroupId))
     state.scripts.activeGroupId=state.scripts.groups[0].id;
+  if(!state.scripts.collapsed||typeof state.scripts.collapsed!=='object'||Array.isArray(state.scripts.collapsed))
+    state.scripts.collapsed={};
 }
 function save(){
   let prev=null;try{prev=localStorage.getItem(STORAGE_KEY);}catch(e){}
@@ -865,6 +904,7 @@ function supportsFloating(){try{return typeof CSS!=='undefined'&&CSS.supports&&C
 function updateCallTime(){callSeconds++;const mm=pad2(Math.floor(callSeconds/60)),ss=pad2(callSeconds%60);const st=$('#call-status');if(st&&st.textContent.includes('通话中'))st.textContent=`通话中 ${mm}:${ss}`;const ft=$('#call-float-time');if(ft)ft.textContent=`${mm}:${ss}`;}
 function openCallModal(){
   if(isBlocked())return;
+  closeScriptPicker();
   const card=document.querySelector('.call-card'),bgEl=$('#call-bg'),bg=state.current.callBackground;
   if(bg){bgEl.style.backgroundImage=`url("${bg}")`;card.classList.add('has-callbg');}else{bgEl.style.backgroundImage='none';card.classList.remove('has-callbg');}
   callState='incoming';const mask=$('#call-modal');
@@ -1004,6 +1044,45 @@ function schedulePeerSurveyAnswer(m){
   later(()=>{if(isBlocked()||stateRestrictsReply())return;setTyping(true);later(()=>{setTyping(false);if(isBlocked())return;const answers={};(m.questions||[]).forEach(q=>{const opts=q.options||[];if(!opts.length)return;if(q.type==='multi'){const pickCount=Math.max(1,Math.min(opts.length,Math.floor(rand(1,3))));const pool=[...opts],picked=[];for(let i=0;i<pickCount&&pool.length;i++)picked.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id);answers[q.id]=picked;}else answers[q.id]=[opts[Math.floor(Math.random()*opts.length)].id];});m.answers=answers;m.surveyStatus='answered';save();scheduleRender();const replies=['填好啦，你看看～','写完了，有点长哈哈','好啦，都选完了','弄好了，你看看有没有问题'];later(()=>{addMessage({id:uid(),side:'other',text:replies[Math.floor(Math.random()*replies.length)],ts:Date.now()});},rand(600,1600));},fillDelay);},readDelay);
 }
 let mailTab='inbox',activeLetterId=null,mailComposeOpen=false,mailPoolOpen=false,mailSettingsOpen=false,autoMailTimer=null;
+let scriptPickerTarget=null,scriptPickerGroupId=null,scriptPickerTerm='';
+function openScriptPicker(target){
+  scriptPickerTarget=target;scriptPickerTerm='';
+  const groups=state.scripts.groups;
+  if(!groups.length){toast('话术库为空，请先去设置里添加话术');return;}
+  if(!scriptPickerGroupId||!groups.find(g=>g.id===scriptPickerGroupId))scriptPickerGroupId=state.scripts.activeGroupId||groups[0].id;
+  const search=$('#sp-search');if(search)search.value='';
+  const sub=$('#sp-sub');if(sub)sub.textContent=target==='poolBody'?'点击一条话术，直接填入对方信件素材正文':'点击一条话术，直接填入信件正文';
+  renderScriptPicker();
+  $('#script-picker-modal').classList.add('show');
+}
+function closeScriptPicker(){const modal=$('#script-picker-modal');if(modal)modal.classList.remove('show');scriptPickerTarget=null;}
+function renderScriptPicker(){
+  const groupsBox=$('#sp-groups'),listBox=$('#sp-list');if(!groupsBox||!listBox)return;
+  const groups=state.scripts.groups;
+  groupsBox.innerHTML=groups.map(g=>`<button class="chip ${g.id===scriptPickerGroupId?'active':''}" data-spgid="${g.id}">${escapeHtml(g.name)} · ${g.items.length}</button>`).join('');
+  groupsBox.querySelectorAll('[data-spgid]').forEach(btn=>btn.onclick=()=>{scriptPickerGroupId=btn.dataset.spgid;renderScriptPicker();});
+  const group=groups.find(g=>g.id===scriptPickerGroupId)||groups[0];
+  const term=scriptPickerTerm.trim().toLowerCase();
+  const items=(group?group.items:[]).filter(i=>!term||(i.text||'').toLowerCase().includes(term));
+  if(!group||!items.length){listBox.innerHTML='<div class="empty-hint">该分组没有匹配的话术。</div>';return;}
+  listBox.innerHTML='';
+  items.forEach(it=>{const btn=document.createElement('button');btn.type='button';btn.className='sp-item';btn.textContent=it.text||'';btn.onclick=()=>chooseScriptForLetter(it.text||'');listBox.appendChild(btn);});
+}
+function chooseScriptForLetter(text){
+  if(!text)return;
+  let input=null;
+  if(scriptPickerTarget==='mailBody')input=$('#mail-new-body');
+  else if(scriptPickerTarget==='poolBody')input=$('#mail-pool-body');
+  if(input){const cur=input.value.replace(/\s+$/,'');input.value=cur?cur+'\n'+text:text;input.focus();}
+  closeScriptPicker();
+  toast('已填入信件正文');
+}
+function bindScriptPicker(){
+  const modal=$('#script-picker-modal');if(!modal)return;
+  modal.onclick=e=>{if(e.target.id==='script-picker-modal')closeScriptPicker();};
+  const closeBtn=$('#sp-close');if(closeBtn)closeBtn.onclick=closeScriptPicker;
+  const search=$('#sp-search');if(search)search.oninput=()=>{scriptPickerTerm=search.value;renderScriptPicker();};
+}
 function scheduleAutoMail(){
   clearTimeout(autoMailTimer);const mb=state.mailbox;if(!mb.autoSend||isBlocked())return;
   const min=Math.max(10,Number(mb.minInterval)||300),max=Math.max(min,Number(mb.maxInterval)||900);
@@ -1013,12 +1092,13 @@ function renderMailbox(){
   const page=$('#page-mailbox');if(!page)return;const mb=state.mailbox,unread=mb.letters.filter(l=>l.direction==='in'&&!l.read).length;
   const list=mb.letters.filter(l=>l.direction===(mailTab==='inbox'?'in':'out')).sort((a,b)=>b.ts-a.ts);
   const activeLetter=activeLetterId?mb.letters.find(l=>l.id===activeLetterId):null;if(activeLetter&&activeLetter.direction==='in'&&!activeLetter.read){activeLetter.read=true;save();}
-  const composeHtml=mailComposeOpen?`<div class="panel mail-compose"><h3 class="panel-title">写一封信</h3><div class="field-row" style="display:block;"><div style="margin-bottom:10px;font-size:12.5px;color:var(--text-2);">标题</div><input class="input" id="mail-new-title" placeholder="信件标题"></div><div class="field-row" style="display:block;"><div style="margin-bottom:10px;font-size:12.5px;color:var(--text-2);">正文</div><textarea class="input" id="mail-new-body" rows="6" placeholder="写下你想说的话…"></textarea></div><div class="row-actions"><button class="btn btn-primary btn-sm" id="mail-send">寄出</button><button class="btn btn-ghost btn-sm" id="mail-compose-cancel">取消</button></div></div>`:'';
-  const poolHtml=mailPoolOpen?`<div class="panel"><h3 class="panel-title">对方信件素材库</h3><div class="field-hint" style="margin-bottom:12px;">这里的内容是「对方可能寄来的信」。</div><div id="mail-pool-list"></div><div style="margin-top:16px;"><input class="input" id="mail-pool-title" placeholder="素材标题" style="margin-bottom:10px;"><textarea class="input" id="mail-pool-body" rows="3" placeholder="素材正文（支持换行）"></textarea><div class="row-actions"><button class="btn btn-primary btn-sm" id="mail-pool-add">添加素材</button></div></div></div>`:'';
+  const composeHtml=mailComposeOpen?`<div class="panel mail-compose"><h3 class="panel-title">写一封信</h3><div class="field-row" style="display:block;"><div style="margin-bottom:10px;font-size:12.5px;color:var(--text-2);">标题</div><input class="input" id="mail-new-title" placeholder="信件标题"></div><div class="field-row" style="display:block;"><div style="margin-bottom:10px;font-size:12.5px;color:var(--text-2);">正文</div><textarea class="input" id="mail-new-body" rows="6" placeholder="写下你想说的话…"></textarea></div><div class="row-actions"><button class="btn btn-primary btn-sm" id="mail-send">寄出</button><button class="btn btn-ghost btn-sm" id="mail-compose-cancel">取消</button><button class="btn btn-ghost btn-sm" data-pick-script="mailBody">从话术库选用</button></div></div>`:'';
+  const poolHtml=mailPoolOpen?`<div class="panel"><h3 class="panel-title">对方信件素材库</h3><div class="field-hint" style="margin-bottom:12px;">这里的内容是「对方可能寄来的信」。</div><div id="mail-pool-list"></div><div style="margin-top:16px;"><input class="input" id="mail-pool-title" placeholder="素材标题" style="margin-bottom:10px;"><textarea class="input" id="mail-pool-body" rows="3" placeholder="素材正文（支持换行）"></textarea><div class="row-actions"><button class="btn btn-primary btn-sm" id="mail-pool-add">添加素材</button><button class="btn btn-ghost btn-sm" data-pick-script="poolBody">从话术库选用</button></div></div></div>`:'';
   const settingsHtml=mailSettingsOpen?`<div class="panel"><h3 class="panel-title">信箱设置</h3><div class="field-row"><div><label>拉黑对方</label><div class="field-hint">拉黑后对方不再发聊天、来电、信件</div></div><input type="checkbox" id="mail-blocked" ${isBlocked()?'checked':''} style="width:18px;height:18px;accent-color:#9db3a8;"></div><div class="field-row"><div><label>允许对方自动寄信</label><div class="field-hint">按下方节奏随机寄出</div></div><input type="checkbox" id="mail-autosend" ${mb.autoSend?'checked':''} style="width:18px;height:18px;accent-color:#9db3a8;"></div><div class="field-row"><div><label>检查间隔（秒）</label><div class="field-hint">两个输入框为最短 / 最长</div></div><div style="display:flex;gap:8px;"><input class="input" type="number" id="mail-min" min="10" step="10" value="${mb.minInterval}" style="width:90px;"><input class="input" type="number" id="mail-max" min="10" step="10" value="${mb.maxInterval}" style="width:90px;"></div></div><div class="field-row"><div><label>寄信概率（%）</label><div class="field-hint">每次检查时按此概率决定是否寄出</div></div><input class="input" type="number" id="mail-chance" min="0" max="100" step="5" value="${mb.chance}"></div></div>`:'';
   page.innerHTML=`<h2 class="page-title">信箱</h2><p class="page-sub">独立于即时聊天的慢交流。</p><div class="mail-actions"><button class="btn btn-primary btn-sm" id="mail-compose-toggle">${mailComposeOpen?'收起写信':'写一封信'}</button><button class="btn btn-ghost btn-sm" id="mail-pool-toggle">${mailPoolOpen?'收起素材库':'管理对方信件素材'}</button><button class="btn btn-ghost btn-sm" id="mail-settings-toggle">${mailSettingsOpen?'收起设置':'信箱设置'}</button>${unread?`<span class="field-hint" style="align-self:center;">收件箱有 ${unread} 封未读</span>`:''}</div>${composeHtml}${poolHtml}${settingsHtml}<div class="mail-tabs"><button class="mail-tab ${mailTab==='inbox'?'active':''}" data-mailtab="inbox">收件箱 · ${mb.letters.filter(l=>l.direction==='in').length}</button><button class="mail-tab ${mailTab==='outbox'?'active':''}" data-mailtab="outbox">发件箱 · ${mb.letters.filter(l=>l.direction==='out').length}</button></div>${activeLetter?`<div class="mail-detail"><h3>${escapeHtml(activeLetter.title)}</h3><div class="md-meta">${activeLetter.direction==='in'?(state.settings.peerName||'沈星回'):(state.settings.myName||'你')} · ${fmtDateTime(activeLetter.ts)}</div><div class="md-body">${escapeHtml(activeLetter.body)}</div><div class="row-actions"><button class="btn btn-ghost btn-sm" id="mail-close-detail">关闭</button><button class="btn btn-ghost btn-sm" id="mail-delete-detail">删除这封信</button></div></div>`:''}<div class="panel"><div class="mail-list">${list.length?list.map(l=>`<div class="mail-item ${l.direction==='in'&&!l.read?'unread':''}" data-mid="${l.id}"><div class="mail-dot"></div><div class="mail-main"><div class="mail-title">${escapeHtml(l.title||'无标题')}</div><div class="mail-preview">${escapeHtml((l.body||'').replace(/\n/g,' ').slice(0,50))}</div></div><div class="mail-time">${fmtDateTime(l.ts).split(' ')[0]}</div></div>`).join(''):'<div class="empty-hint">这里还没有信件。</div>'}</div></div>`;
   $('#mail-compose-toggle').onclick=()=>{mailComposeOpen=!mailComposeOpen;renderMailbox();};$('#mail-pool-toggle').onclick=()=>{mailPoolOpen=!mailPoolOpen;renderMailbox();};$('#mail-settings-toggle').onclick=()=>{mailSettingsOpen=!mailSettingsOpen;renderMailbox();};
   $$('[data-mailtab]').forEach(btn=>btn.onclick=()=>{mailTab=btn.dataset.mailtab;activeLetterId=null;renderMailbox();});$$('[data-mid]').forEach(item=>item.onclick=()=>{activeLetterId=item.dataset.mid;renderMailbox();});
+  $$('[data-pick-script]').forEach(btn=>btn.onclick=()=>openScriptPicker(btn.dataset.pickScript));
   const closeDetail=$('#mail-close-detail');if(closeDetail)closeDetail.onclick=()=>{activeLetterId=null;renderMailbox();};
   const deleteDetail=$('#mail-delete-detail');if(deleteDetail)deleteDetail.onclick=()=>{if(!activeLetterId)return;state.mailbox.letters=state.mailbox.letters.filter(l=>l.id!==activeLetterId);activeLetterId=null;save();renderMailbox();toast('信件已删除');};
   const sendBtn=$('#mail-send');if(sendBtn)sendBtn.onclick=()=>{const title=$('#mail-new-title').value.trim(),body=$('#mail-new-body').value.trim();if(!title&&!body){toast('至少填写标题或正文');return;}state.mailbox.letters.push({id:uid(),direction:'out',title:title||'无标题',body,ts:Date.now(),read:true});save();mailComposeOpen=false;mailTab='outbox';activeLetterId=null;renderMailbox();toast('信件已寄出');};
@@ -1031,20 +1111,19 @@ function renderMailbox(){
   const maxInput=$('#mail-max');if(maxInput)maxInput.onchange=e=>{state.mailbox.maxInterval=Math.max(Number(e.target.value)||900,state.mailbox.minInterval);save();renderMailbox();scheduleAutoMail();};
   const chanceInput=$('#mail-chance');if(chanceInput)chanceInput.onchange=e=>{state.mailbox.chance=clamp(Number(e.target.value)||0,0,100);save();renderMailbox();};
 }
-let currentStab='rhythm',importPreviewItems=null,scriptSearchTerm='',scriptShowDuplicates=false;
+let currentStab='rhythm',scriptSearchTerm='',scriptShowDuplicates=false;
 function renderSettings(){
   const page=$('#page-settings');if(!page)return;
   page.innerHTML=`<h2 class="page-title">设置</h2><p class="page-sub">所有数据保存在本机浏览器。</p><div class="subtabs"><button class="subtab" data-stab="rhythm">回复节奏</button><button class="subtab" data-stab="state">状态</button><button class="subtab" data-stab="scripts">话术库</button><button class="subtab" data-stab="assets">素材</button><button class="subtab" data-stab="data">数据</button></div><div id="stab-body"></div>`;
   $$('.subtab').forEach(btn=>{btn.classList.toggle('active',btn.dataset.stab===currentStab);btn.onclick=()=>{currentStab=btn.dataset.stab;$$('.subtab').forEach(b=>b.classList.toggle('active',b===btn));renderStabBody();};});renderStabBody();
 }
 function renderStabBody(){
-  const body=$('#stab-body');if(!body)return;if(currentStab!=='scripts')importPreviewItems=null;
+  const body=$('#stab-body');if(!body)return;
   if(currentStab==='rhythm'){body.innerHTML=rhythmPanelHtml();bindRhythmPanel();}
   if(currentStab==='state'){body.innerHTML=statePanelHtml();bindStatePanel();}
   if(currentStab==='scripts'){body.innerHTML=scriptsPanelHtml();bindScriptsPanel();}
   if(currentStab==='assets'){body.innerHTML=assetsPanelHtml();bindAssetsPanel();}
   if(currentStab==='data'){body.innerHTML=dataPanelHtml();bindDataPanel();}
-  if(currentStab==='scripts'&&importPreviewItems)renderImportPreview();
 }
 function statePanelHtml(){
   const r=state.peerStateRules;
@@ -1061,12 +1140,10 @@ function bindStatePanel(){
   const ruleNotify=$('#rule-notify');if(ruleNotify)ruleNotify.onchange=e=>{state.peerStateRules.notifyOnChange=e.target.checked;save();};
 }
 function parseScripts(text){if(!text)return[];return text.replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean);}
-function renderImportPreview(){
-  const wrap=$('#import-preview-wrap'),list=$('#import-preview'),countEl=$('#import-count'),hintEl=$('#import-hint'),confirmBtn=$('#import-confirm');if(!wrap||!list||!countEl)return;
-  if(!importPreviewItems||!importPreviewItems.length){if(hintEl)hintEl.style.display='none';wrap.style.display='none';list.innerHTML='';if(confirmBtn)confirmBtn.disabled=true;return;}
-  if(hintEl)hintEl.style.display='block';countEl.textContent=importPreviewItems.length;wrap.style.display='block';list.innerHTML='';
-  importPreviewItems.forEach(it=>{const row=document.createElement('div');row.className='script-item';const input=document.createElement('input');input.className='input';input.value=it.text;input.oninput=()=>{it.text=input.value;};const del=document.createElement('button');del.className='icon-btn';del.textContent='×';del.onclick=()=>{importPreviewItems=importPreviewItems.filter(x=>x!==it);renderImportPreview();};row.appendChild(input);row.appendChild(del);list.appendChild(row);});
-  if(confirmBtn)confirmBtn.disabled=false;
+function importScriptsText(text,group){
+  const list=parseScripts(text);if(!group||!list.length)return 0;
+  list.forEach(t=>group.items.push({id:uid(),text:t}));
+  save();renderScriptList();renderSidebarSessions();return list.length;
 }
 function rhythmPanelHtml(){
   const s=state.settings;
@@ -1114,23 +1191,37 @@ function renderScriptList(){
   });
 }
 function scriptsPanelHtml(){
-  const groups=state.scripts.groups,active=getActiveGroup(),activeId=active?active.id:'';
-  const chips=groups.map(g=>`<button class="chip ${g.id===activeId?'active':''}" data-gid="${g.id}">${escapeHtml(g.name)} · ${g.items.length}</button>`).join('');
-  const importPanel=`<div class="panel"><h3 class="panel-title">批量导入话术</h3><textarea class="input" id="import-text" rows="6" placeholder="每行一条话术，直接粘贴"></textarea><div class="field-hint" id="import-hint" style="margin-top:10px;display:none;">共 <b id="import-count">0</b> 条</div><div id="import-preview-wrap" style="display:none;margin-top:12px;"><div id="import-preview"></div></div><div class="row-actions"><button class="btn btn-primary btn-sm" id="import-confirm" disabled>确认导入</button><button class="btn btn-ghost btn-sm" id="import-cancel">清空</button></div></div>`;
-  return `<div class="panel"><h3 class="panel-title">分组</h3><div class="group-chips">${chips}</div><div class="inline-form" style="margin-top:6px;"><input class="input" id="new-group-name" placeholder="新分组名称" style="max-width:240px;"><button class="btn btn-ghost btn-sm" id="add-group">新建分组</button>${activeId?`<button class="btn btn-ghost btn-sm" id="del-group">删除当前分组</button>`:''}</div></div><div class="panel"><h3 class="panel-title">当前分组内容</h3><div class="inline-form" style="margin-bottom:12px;"><input class="input" id="script-search" placeholder="搜索话术关键词" value="${escapeHtml(scriptSearchTerm)}" style="flex:1;min-width:140px;"><button class="btn btn-ghost btn-sm" id="script-dup-toggle">只看重复</button></div><div class="field-hint" id="script-filter-info" style="margin-bottom:8px;"></div><div id="script-list"></div><div style="margin-top:16px;"><textarea class="input" id="new-script-text" rows="2" placeholder="输入一句沈星回可能会说的话…"></textarea><div class="row-actions"><button class="btn btn-primary btn-sm" id="add-script">添加这句</button></div></div></div>${importPanel}<div class="panel"><h3 class="panel-title">说明</h3><p class="page-sub" style="margin:0;">沈星回的所有回复都来自这里。每次回复都会从当前分组中随机抽取，允许重复抽到同一条。</p></div>`;
+  const groups=state.scripts.groups,active=getActiveGroup(),activeId=active?active.id:'',collapsed=state.scripts.collapsed||{};
+  const chips=groups.map(g=>{const c=!!collapsed[g.id];return `<span class="group-chip-wrap"><button class="chip ${g.id===activeId?'active':''}" data-gid="${g.id}">${escapeHtml(g.name)} · ${g.items.length}</button><button class="group-fold-btn ${c?'collapsed':''}" data-foldgid="${g.id}" title="${c?'展开该分组':'收起该分组'}" aria-label="${c?'展开该分组':'收起该分组'}">${c?'▸':'▾'}</button></span>`;}).join('');
+  const activeCollapsed=active?!!collapsed[active.id]:false;
+  const importPanel=`<div class="panel"><h3 class="panel-title">批量导入话术</h3><textarea class="input" id="import-text" rows="6" placeholder="每行一条话术，粘贴后直接导入"></textarea><div class="field-hint" style="margin-top:10px;">一行一条，空白无效行自动忽略；粘贴文本后直接导入，无需预览。会导入到当前分组。</div><div class="row-actions"><button class="btn btn-primary btn-sm" id="import-confirm">直接导入</button><button class="btn btn-ghost btn-sm" id="import-cancel">清空</button></div></div>`;
+  return `<div class="panel"><h3 class="panel-title">分组</h3><div class="group-chips">${chips}</div><div class="group-collapse-bar"><button class="btn btn-ghost btn-sm" id="collapse-all-groups">全部收起</button><button class="btn btn-ghost btn-sm" id="expand-all-groups">全部展开</button></div><div class="inline-form" style="margin-top:10px;"><input class="input" id="new-group-name" placeholder="新分组名称" style="max-width:240px;"><button class="btn btn-ghost btn-sm" id="add-group">新建分组</button>${activeId?`<button class="btn btn-ghost btn-sm" id="del-group">删除当前分组</button>`:''}</div></div><div class="panel"><div class="panel-head-row"><h3 class="panel-title">当前分组内容${active?` · ${escapeHtml(active.name)}`:''}</h3>${active?`<button class="btn btn-ghost btn-sm" id="toggle-active-group">${activeCollapsed?'展开分组':'收起分组'}</button>`:''}</div>${activeCollapsed?`<div class="empty-hint" style="padding:4px 0 0;">「${escapeHtml(active.name)}」已收起。点击右上角「展开分组」查看该分组的全部话术。</div>`:''}<div id="active-group-body" ${activeCollapsed?'style="display:none;"':''}><div class="inline-form" style="margin-bottom:12px;"><input class="input" id="script-search" placeholder="搜索话术关键词" value="${escapeHtml(scriptSearchTerm)}" style="flex:1;min-width:140px;"><button class="btn btn-ghost btn-sm" id="script-dup-toggle">只看重复</button></div><div class="field-hint" id="script-filter-info" style="margin-bottom:8px;"></div><div id="script-list"></div><div style="margin-top:16px;"><textarea class="input" id="new-script-text" rows="2" placeholder="输入一句沈星回可能会说的话…"></textarea><div class="row-actions"><button class="btn btn-primary btn-sm" id="add-script">添加这句</button></div></div></div></div>${importPanel}<div class="panel"><h3 class="panel-title">说明</h3><p class="page-sub" style="margin:0;">沈星回的所有回复都来自这里。每次回复都会从当前分组中随机抽取，允许重复抽到同一条。</p></div>`;
 }
 function bindScriptsPanel(){
-  const active=getActiveGroup();
+  const active=getActiveGroup(),groups=state.scripts.groups;
   $$('[data-gid]').forEach(chip=>chip.onclick=()=>{state.scripts.activeGroupId=chip.dataset.gid;save();renderStabBody();});
+  $$('[data-foldgid]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const gid=btn.dataset.foldgid;state.scripts.collapsed[gid]=!state.scripts.collapsed[gid];save();renderStabBody();});
+  const toggleActiveBtn=$('#toggle-active-group');if(toggleActiveBtn&&active)toggleActiveBtn.onclick=()=>{state.scripts.collapsed[active.id]=!state.scripts.collapsed[active.id];save();renderStabBody();};
+  const collapseAllBtn=$('#collapse-all-groups');if(collapseAllBtn)collapseAllBtn.onclick=()=>{groups.forEach(g=>{state.scripts.collapsed[g.id]=true;});save();renderStabBody();};
+  const expandAllBtn=$('#expand-all-groups');if(expandAllBtn)expandAllBtn.onclick=()=>{groups.forEach(g=>{state.scripts.collapsed[g.id]=false;});save();renderStabBody();};
   const addGroupBtn=$('#add-group');if(addGroupBtn)addGroupBtn.onclick=()=>{const input=$('#new-group-name'),name=input.value.trim();if(!name){toast('请输入分组名称');input.focus();return;}const g={id:uid(),name,items:[]};state.scripts.groups.push(g);state.scripts.activeGroupId=g.id;save();renderStabBody();toast(`分组「${name}」已创建`);};
-  const delGroupBtn=$('#del-group');if(delGroupBtn&&active)delGroupBtn.onclick=()=>{if(state.scripts.groups.length<=1){toast('至少保留一个分组');return;}if(!confirm(`确定删除「${active.name}」吗？`))return;state.scripts.groups=state.scripts.groups.filter(g=>g.id!==active.id);state.scripts.activeGroupId=state.scripts.groups[0].id;save();renderStabBody();};
+  const delGroupBtn=$('#del-group');if(delGroupBtn&&active)delGroupBtn.onclick=()=>{if(state.scripts.groups.length<=1){toast('至少保留一个分组');return;}if(!confirm(`确定删除「${active.name}」吗？`))return;state.scripts.groups=state.scripts.groups.filter(g=>g.id!==active.id);delete state.scripts.collapsed[active.id];state.scripts.activeGroupId=state.scripts.groups[0].id;save();renderStabBody();};
   const searchInput=$('#script-search');if(searchInput)searchInput.oninput=()=>{scriptSearchTerm=searchInput.value;renderScriptList();};
   const dupBtn=$('#script-dup-toggle');if(dupBtn)dupBtn.onclick=()=>{scriptShowDuplicates=!scriptShowDuplicates;renderScriptList();};
   renderScriptList();
   const addScriptBtn=$('#add-script');if(addScriptBtn&&active)addScriptBtn.onclick=()=>{const ta=$('#new-script-text'),text=ta.value.trim();if(!text){toast('请输入内容');ta.focus();return;}active.items.push({id:uid(),text});save();ta.value='';renderScriptList();renderSidebarSessions();};
-  const importTextarea=$('#import-text');if(importTextarea)importTextarea.oninput=()=>{const list=parseScripts(importTextarea.value);importPreviewItems=list.map(t=>({id:uid(),text:t}));renderImportPreview();};
-  const importConfirmBtn=$('#import-confirm');if(importConfirmBtn&&active)importConfirmBtn.onclick=()=>{if(!importPreviewItems||!importPreviewItems.length){toast('没有可导入的内容');return;}let added=0;importPreviewItems.forEach(it=>{const t=(it.text||'').trim();if(t){active.items.push({id:uid(),text:t});added++;}});importPreviewItems=null;const ta=$('#import-text');if(ta)ta.value='';save();toast(added?`已导入 ${added} 条`:'没有有效内容');renderStabBody();};
-  const importCancelBtn=$('#import-cancel');if(importCancelBtn)importCancelBtn.onclick=()=>{importPreviewItems=null;const ta=$('#import-text');if(ta)ta.value='';renderImportPreview();};
+  const importTextarea=$('#import-text');
+  if(importTextarea) importTextarea.addEventListener('paste',e=>{
+    if(!active)return;
+    const dt=e.clipboardData||window.clipboardData,text=dt?dt.getData('text'):'';
+    if(!text)return;
+    e.preventDefault();
+    const added=importScriptsText(text,active);
+    if(added)renderStabBody();
+    toast(added?`已直接导入 ${added} 条`:'没有有效内容');
+  });
+  const importConfirmBtn=$('#import-confirm');if(importConfirmBtn&&active)importConfirmBtn.onclick=()=>{const ta=$('#import-text'),added=importScriptsText(ta?ta.value:'',active);if(added)renderStabBody();else if(ta)ta.value='';toast(added?`已直接导入 ${added} 条`:'没有有效内容');};
+  const importCancelBtn=$('#import-cancel');if(importCancelBtn)importCancelBtn.onclick=()=>{const ta=$('#import-text');if(ta)ta.value='';};
 }
 function assetsPanelHtml(){
   const mkThumbs=(kind,list,currentUrl,listKey)=>{if(!list.length)return'<div class="empty-hint">还没有上传图片。</div>';return list.map((url,i)=>`<div class="thumb ${url===currentUrl?'active':''}" data-kind="${kind}" data-list="${listKey}" data-index="${i}"><img src="${url}" alt=""><button class="thumb-del" data-delkind="${kind}" data-list="${listKey}" data-index="${i}">×</button></div>`).join('');};
@@ -1173,7 +1264,7 @@ function bindChatEvents(){
   });
   document.addEventListener('click',e=>{const panel=$('#sticker-panel');if(!panel||!panel.classList.contains('show'))return;if(panel.contains(e.target))return;if(e.target.closest('#btn-sticker'))return;closeStickerPanel();});
   $('#lightbox').onclick=e=>{if(e.target.id==='lightbox'||e.target.id==='lightbox-img')closeLightbox();};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeStickerPanel();closeMobileSidebar();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeLightbox();closeStickerPanel();closeMobileSidebar();closeScriptPicker();}});
 }
 function triggerPeerSay(){
   const g=getActiveGroup();if(!g||!g.items.length){toast('话术库为空');return;}if(isTyping)return;
@@ -1182,11 +1273,10 @@ function triggerPeerSay(){
 }
 function init(){
   loadState();state.messages.forEach(m=>{if(!m.id)m.id=uid();});renderedMsgIds=new Set(state.messages.map(m=>m.id));
-  bindSidebar();applySidebarState();bindChatEvents();bindFloatDrag();renderSidebarSessions();renderChat();
+  bindSidebar();applySidebarState();bindChatEvents();bindFloatDrag();bindScriptPicker();renderSidebarSessions();renderChat();
   resumeOfflineQueue();scheduleAutoCall();scheduleAutoMail();scheduleProactive();setupPWA();
 }
 init();
 </script>
 </body>
 </html>
-```
